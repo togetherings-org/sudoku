@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arc Sudoku</title>
+  <script src="edugame-config.js"></script>
+  <script src="edugame.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home">
+  <div class="start">
+    <img id="logo" src="logo.svg" alt="Arc Sudoku" width="328" height="328">
+    <section class="eg-box today">
+      <h2 data-t="today"></h2>
+      <p class="when"><span id="home-date"></span> <span id="home-level" class="level"></span></p>
+      <p id="home-text" class="eg-quiet"></p>
+      <button type="button" id="play" class="eg-button eg-next" disabled></button>
+      <p id="error" class="error" hidden></p>
+    </section>
+  </div>
+  <section class="eg-box results">
+    <h2 data-t="results"></h2>
+    <div class="figures">
+      <div><b id="st-points">0</b><span data-t="score_label"></span></div>
+      <div><b id="st-solved">0</b><span data-t="solved_label"></span></div>
+      <div><b id="st-alone">0</b><span data-t="alone_label"></span></div>
+    </div>
+    <h3 id="month-name"></h3>
+    <ol id="month"></ol>
+    <div id="board-wrap" hidden><h3 data-t="scoreboard"></h3><table id="scores"><tbody></tbody></table></div>
+    <button type="button" id="leave" class="eg-button" data-t="exit" hidden></button>
+  </section>
+</main>
+<main id="game" hidden>
+  <div id="board" role="application" data-t-attr="aria-label:board"></div>
+  <div id="side">
+    <p class="when"><b data-t="today"></b> <span id="game-level" class="level"></span></p>
+    <div id="tools">
+      <button type="button" id="undo" class="eg-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11H9"/></svg><span data-t="undo"></span></button>
+      <button type="button" id="erase" class="eg-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.5 4.5 6 6-9 9H7l-3.5-3.5a1.5 1.5 0 0 1 0-2zM9 9l6 6M10 19.5h10"/></svg><span data-t="erase"></span></button>
+      <button type="button" id="notes" class="eg-button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.500 19zM13.5 7l3.5 3.5"/></svg><span data-t="notes"></span></button>
+      <button type="button" id="hint" class="eg-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5c0-2.5-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5.5-3 8zM9.5 21h5"/></svg><span data-t="hint"></span></button>
+    </div>
+    <div id="pad"></div>
+    <div id="message">
+      <h3 id="message-title" hidden></h3>
+      <button type="button" id="message-do" class="eg-button eg-next" hidden></button>
+      <p id="message-text"></p>
+    </div>
+    <div id="result" class="eg-box" hidden>
+      <span id="result-badge" aria-hidden="true"></span>
+      <h2 id="result-title"></h2>
+      <p id="result-points"></p>
+      <p id="result-standing" class="eg-quiet"></p>
+      <button type="button" id="done" class="eg-button eg-next" data-t="done"></button>
+    </div>
+  </div>
+</main>
+<script src="sudoku.js"></script>
+<script src="daily.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

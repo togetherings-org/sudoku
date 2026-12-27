@@ -1,0 +1,50 @@
+# Checks Arc Sudoku, builds its zips and plays it in a real Kolibri, on every pull request and every change to main.
+# The kit's steps are Edugame Kit's (its game.yml workflow), at the kit release named after "@":
+# Dependabot (.github/dependabot.yml) opens a pull request here when a new kit release comes out,
+# and these checks run on it.
+#
+#   * Every run: the zips are in the run's "Artifacts" (Actions tab > the run > game-zips).
+#     Screenshots are in "kolibri-screenshots", "browser-screenshots" and "games-page-screenshots".
+#   * Publish a release (Releases > Draft a new release, with a tag like v0.1.0 that matches
+#     "version" in game/edugame.json): the zips are attached to it.
+name: Build
+
+on:
+  push:
+    branches: [main]     # pull requests run the checks themselves: pushing to their branch doesn't run them twice
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# A newer push to the same pull request stops the checks still running for the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write      # only used to attach the zips to a release
+
+jobs:
+  kit:
+    name: Kit
+    uses: togetherings-org/edugame-kit/.github/workflows/game.yml@v0.11.2
+    with:
+      folder: game
+      tests: node --test tests/*.test.js
+      # Plays a puzzle from start to finish in the kit's test page (as Kolibri Learn runs it), then opens every screen at every size.
+      browser-tests: python tests/browser_test.py --screenshots screenshots && python tests/screens.py --screenshots screenshots/screens
+      games-page: true      # and in the Edugame Hub games page
+
+  # The one check the "Protect main" ruleset requires in every togetherings repository: it passes only when
+  # every job above passed, so tests can be added or renamed without changing the ruleset. Add new jobs to "needs".
+  checks-passed:
+    name: Checks passed
+    if: always()
+    needs: [kit]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every check passed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"

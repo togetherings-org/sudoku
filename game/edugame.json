@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "type": "scored",
+  "id": "org.togetherings.sudoku",
+  "version": "0.1.0",
+  "languages": ["en", "fr"],
+  "icon": "icon.svg",
+  "color": "#4a2358",
+  "fonts": { "text": "atkinson", "credits": ["Rubik (The Rubik Project Authors)"] },
+  "look": {
+    "style": "bold",
+    "title_font": { "file": "fonts/title.woff2", "family": "Sudoku title" },
+    "colors": {
+      "light": {
+        "page": "#4a2358", "on_page": "#ffffff", "ring": "#fbbf24", "paper": "#f3ebf7", "card": "#ffffff", "ink": "#24112c",
+        "title": "#4a2358", "quiet": "#5f4a69", "edge": "#2b1235", "plain": ["#ffffff", "#e6d9ee"],
+        "head": ["#653779", "#4a2358"], "head_edge": "#d9c4e4", "focus": "#24112c", "hover": "#4a2358", "on_hover": "#ffffff"
+      },
+      "dark": {
+        "page": "#1c1022", "on_page": "#f6eefa", "ring": "#fbbf24", "paper": "#291833", "card": "#33203f", "ink": "#f6eefa",
+        "title": "#fde08f", "quiet": "#cdb9d8", "edge": "#a585b5", "plain": ["#523365", "#3e264d"],
+        "head": ["#432a52", "#301d3b"], "head_edge": "#a585b5", "focus": "#ffffff", "hover": "#6d4785", "on_hover": "#ffffff"
+      }
+    }
+  },
+  "options": { "theme": "auto", "footer": false },
+  "content": ["puzzles"],
+  "scoring": {
+    "fields": [
+      { "key": "score", "label": "score_label", "unit": "score_unit", "order": "desc", "min": 0, "max": 10, "total": "sum" },
+      { "key": "plays", "label": "solved_label", "source": "plays" }
+    ],
+    "rank_by": ["score"],
+    "counts": "total"
+  },
+  "settings": [
+    {
+      "key": "level", "type": "choice", "label": "Level of the daily puzzle", "default": "week",
+      "choices": [
+        { "value": "week", "label": "Easy on Monday to hard on the weekend" },
+        { "value": "1", "label": "Always easy" }, { "value": "2", "label": "Always medium" }, { "value": "3", "label": "Always hard" }
+      ]
+    },
+    {
+      "key": "puzzle_mode", "type": "choice", "label": "Daily puzzle", "default": "each",
+      "help": "A different puzzle for each learner stops copying. The same puzzle lets learners talk about it afterwards.",
+      "choices": [
+        { "value": "each", "label": "A different puzzle for each learner" }, { "value": "same", "label": "The same puzzle for everyone" }
+      ]
+    }
+  ],
+  "exclude": ["tests/*", "docs/*"],
+  "authors": ["Togetherings"],
+  "license": "MIT",
+  "catalogue": { "category": "game", "kolibri": { "categories": ["logic_and_critical_thinking"], "activities": ["practice"] }, "themes": ["puzzles"], "players": "solo" }
+}
