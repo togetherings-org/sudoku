@@ -126,7 +126,7 @@
       at: board.givens.indexOf(0), noting: false, past: [], hint: null, over: !!rec.r
     };
     build();
-    showLevel($("game-level"), rec.l);
+    $("game-level").textContent = t("level." + rec.l);
     $("game").classList.toggle("over", game.over);
     $("result").hidden = !game.over;
     screen("game");
@@ -201,6 +201,7 @@
       btn.setAttribute("aria-label", t("number_left", { v: v, n: left }));
     });
     $("notes").setAttribute("aria-pressed", String(game.noting));
+    $("worth").textContent = t("points", { n: game.over ? game.rec.p : D.points(game.rec.h) });       // one less with each hint
     $("undo").disabled = !game.past.length;
     $("game").classList.toggle("hinting", !!h);
     return bad;
@@ -381,7 +382,7 @@
   E.on("languagechange", function () {
     if (!$("home").hidden) return renderHome();
     if (!game) return;
-    showLevel($("game-level"), game.rec.l);
+    $("game-level").textContent = t("level." + game.rec.l);
     game.hint = null;
     if (game.over) showResult(game.rec.p); else say("", t("left", { n: game.now.filter(function (v) { return !v; }).length }));
     draw();
