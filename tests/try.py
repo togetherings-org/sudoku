@@ -9,6 +9,6 @@ page = os.path.join(out, "index.html")
 html = open(page, encoding="utf-8").read()
 here = '<script src="game.js"></script>'
 assert html.count(here) == 1
-html = html.replace(here, '<script src="try.js"></script>\n' + here).replace("<title>Sudoku</title>", '<title>Sudoku mockup</title>\n  <meta name="claude:search" '
+html = html.replace(here, '<script src="try.js"></script>\n' + here).replace("<title>Arc Sudoku</title>", '<title>Arc Sudoku to try</title>\n  <meta name="claude:search" '
     'content="A playable Sudoku game with one 9 by 9 puzzle a day. Choose a cell and a number, write notes, and ask for hints that name the solving technique. Purple page, white board, gold buttons, light and dark themes, in English and French.">')
 open(page, "w", encoding="utf-8").write(html)
