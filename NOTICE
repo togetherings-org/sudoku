@@ -1,0 +1,14 @@
+Arc Sudoku
+Released under the MIT License (see LICENSE).
+
+Puzzles
+-------
+game/puzzles/9.json is made from the Sudoku Exchange Puzzle Bank by Grant McLean,
+https://github.com/grantm/sudoku-exchange-puzzle-bank, which is dedicated to the public domain. Its puzzles were made with
+QQWing and rated with Sukaku Explainer. No code from either is used here.
+
+Title font
+----------
+game/fonts/title.woff2, and the letters in game/icon.svg and game/logo.svg, are made from Rubik.
+Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik), under the SIL Open Font License,
+Version 1.1: game/fonts/OFL.txt
