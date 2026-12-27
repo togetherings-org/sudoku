@@ -20,7 +20,7 @@ import zipfile
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCREENS = ("home", "start", "notes", "clash", "hint", "why", "solved")
+SCREENS = ("home", "start", "notes", "clash", "hint", "why", "solved", "practice", "leave", "practiced")
 SIZES = {"computer": (1280, 720), "phone": (390, 780), "small": (360, 560), "side": (740, 360), "tablet": (768, 1024)}
 
 
@@ -50,7 +50,26 @@ def answer(page):
 
 
 def play(page, how):
-    page.click("#play")
+    if how in ("practice", "leave", "practiced"):     # a previous day's puzzle; asked whether to leave one; a new one solved
+        page.click("#practice-levels button >> nth=%d" % (0 if how == "practiced" else 2))
+        page.wait_for_selector(".cell")
+        if how == "practiced":
+            return play(page, "solved")
+        page.keyboard.press("h")
+        while page.is_visible("#message-do"):
+            page.click("#message-do")
+        page.click("[data-t=back], .eg-back" if page.query_selector("[data-t=back], .eg-back") else "text=/Back|Retour/")
+        day = page.locator("#month button")
+        if day.count() < 2:
+            page.click("#month-before")
+        page.click("#month button >> nth=0")
+        if how == "leave":
+            return
+        page.click("#practice-levels button >> nth=1")
+        page.wait_for_selector(".cell")
+        return
+    if how != "solved" or page.is_visible("#home"):
+        page.click("#play")
     page.wait_for_selector(".cell")
     if how == "start":
         return
@@ -116,7 +135,7 @@ def shots(out, chromium, wanted):
                 play(page, how)
             page.wait_for_timeout(250)
             over = page.evaluate("() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]")
-            if over[0] > 0 or (how != "home" and over[1] > 0):
+            if over[0] > 0 or (how not in ("home", "leave") and over[1] > 0):
                 errors.append("%s %s %s %s doesn't fit: %s" % (how, theme, size, lang, over))
             if out:
                 page.screenshot(path=os.path.join(out, "-".join((how, size, theme, lang)) + ".png"))

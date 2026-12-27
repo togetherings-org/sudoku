@@ -7,6 +7,7 @@ Needs Edugame Kit and Playwright for Python. It checks that:
   * clashing numbers are marked, and a wrong one only when a hint is asked for;
   * hints explain every step to the end, and the points, the save, and the status are right;
   * coming back shows the puzzle as it was, and a solved one as solved;
+  * practice (new puzzles, and previous days') has no points, and one being played is kept;
   * How to play keeps the keyboard, French works, and the page shows no errors.
 How each screen looks and fits is checked by tests/screens.py.
 """
@@ -80,7 +81,9 @@ def main():
         frame.click(".cell >> nth=%d" % spot)
         page.keyboard.press(str(row[0]))
         assert has(spot, "bad")
+        assert frame.inner_text("#worth") == "10 points"
         page.keyboard.press("h")
+        assert frame.inner_text("#worth") == "9 points", "a hint takes a point away while playing"
         assert frame.inner_text("#message-title") == "Check this cell"
         frame.click("#message-do")
         assert cell(spot) == "" and not has(spot, "bad")
@@ -122,6 +125,45 @@ def main():
         assert frame.inner_text("#st-points") == "5"
         frame.click("#play")
         assert frame.is_visible("#result"), "a solved puzzle opens as solved"
+        frame.click("#done")
+
+        # Practice, once today's is solved: a new puzzle, then a previous day's, with no points for either
+        def solve():
+            given, answer = frame.evaluate(ANSWER)
+            for i, v in enumerate(given):
+                if not v:
+                    frame.click(".cell >> nth=%d" % i)
+                    page.keyboard.press(str(answer[i]))
+            assert frame.is_visible("#result") and frame.inner_text("#result-points") == "Practice doesn't count for points."
+
+        frame.click("#practice-levels button >> nth=0")
+        assert frame.inner_text("#game-name") == "Practice" and frame.inner_text("#game-level") == "Easy" and frame.inner_text("#worth") == ""
+        solve()
+        before = frame.evaluate(ANSWER)[0]
+        frame.click("#another")
+        assert frame.evaluate(ANSWER)[0] != before and not frame.is_visible("#result"), "another puzzle, not solved yet"
+        page.keyboard.press("h")
+        while frame.inner_text("#message-do") == "Next step":
+            frame.click("#message-do")
+        frame.click("#message-do")
+
+        # Coming back: the puzzle being played is kept until the learner says to leave it
+        frame = testing.open_game(page, base, lang="en", fresh=False)
+        ready()
+        assert frame.inner_text("#practice-text").startswith("You have a puzzle to finish: Easy, ")
+        frame.click("#month-before")
+        assert frame.locator("#month button").count() >= 28 and frame.is_disabled("#month-before")
+        frame.click("#month button >> nth=2")
+        assert frame.locator("#practice-levels button").all_inner_texts() == ["Continue", "Start a new one"]
+        frame.click("#practice-levels button >> nth=1")
+        assert frame.inner_text("#worth") == "Practice"
+        solve()
+        assert not frame.is_visible("#another")
+        frame.click("#done")
+        assert frame.inner_text("#st-points") == "5" and frame.inner_text("#st-solved") == "1", "practice has no points"
+        assert "solved later" in frame.get_attribute("#month button >> nth=2", "aria-label")
+        page.wait_for_timeout(300)
+        assert testing.saved(page, ID)[1]["main"][:2] == record["main"][:2], "practice isn't sent as a score"
 
         # French, by itself
         frame = testing.open_game(page, base, lang="fr")

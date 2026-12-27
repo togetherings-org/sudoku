@@ -19,6 +19,11 @@
       <button type="button" id="play" class="eg-button eg-next" disabled></button>
       <p id="error" class="error" hidden></p>
     </section>
+    <section id="practice" class="eg-box" hidden>
+      <h2 data-t="practice"></h2>
+      <p id="practice-text" class="eg-quiet"></p>
+      <div id="practice-levels"></div>
+    </section>
   </div>
   <section class="eg-box results">
     <h2 data-t="results"></h2>
@@ -27,8 +32,13 @@
       <div><b id="st-solved">0</b><span data-t="solved_label"></span></div>
       <div><b id="st-alone">0</b><span data-t="alone_label"></span></div>
     </div>
-    <h3 id="month-name"></h3>
+    <div class="month-head">
+      <h3 id="month-name"></h3>
+      <button type="button" id="month-before" class="eg-button" data-t-attr="aria-label:month.before">‹</button>
+      <button type="button" id="month-after" class="eg-button" data-t-attr="aria-label:month.after">›</button>
+    </div>
     <ol id="month"></ol>
+    <p id="month-text" class="eg-quiet" data-t="month.text"></p>
     <div id="board-wrap" hidden><h3 data-t="scoreboard"></h3><table id="scores"><tbody></tbody></table></div>
     <button type="button" id="leave" class="eg-button" data-t="exit" hidden></button>
   </section>
@@ -36,7 +46,7 @@
 <main id="game" hidden>
   <div id="board" role="application" data-t-attr="aria-label:board"></div>
   <div id="side">
-    <p class="when"><b data-t="today"></b> <span id="game-level" class="level"></span> <span id="worth"></span></p>
+    <p class="when"><b id="game-name"></b> <span id="game-level" class="level"></span> <span id="worth"></span></p>
     <div id="tools">
       <button type="button" id="undo" class="eg-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11H9"/></svg><span data-t="undo"></span></button>
       <button type="button" id="erase" class="eg-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.5 4.5 6 6-9 9H7l-3.5-3.5a1.5 1.5 0 0 1 0-2zM9 9l6 6M10 19.5h10"/></svg><span data-t="erase"></span></button>
@@ -54,7 +64,10 @@
       <h2 id="result-title"></h2>
       <p id="result-points"></p>
       <p id="result-standing" class="eg-quiet"></p>
-      <button type="button" id="done" class="eg-button eg-next" data-t="done"></button>
+      <div class="buttons">
+        <button type="button" id="another" class="eg-button" data-t="another"></button>
+        <button type="button" id="done" class="eg-button eg-next" data-t="done"></button>
+      </div>
     </div>
   </div>
 </main>

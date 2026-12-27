@@ -13,7 +13,8 @@
     "Remplis la grille pour que chaque ligne, chaque colonne et chaque bloc contienne une fois chaque chiffre de 1 à 9.",
     "Choisis une case, puis un chiffre. Les chiffres en gras sont ceux de la grille et ne changent pas.",
     "Active Notes pour écrire de petits chiffres dans une case : ceux qui y sont encore possibles.",
-    "Indice montre où regarder et pourquoi. Une grille finie donne 10 points, et chaque indice en retire 1, jusqu'à 5."
+    "Indice montre où regarder et pourquoi. Une grille finie donne 10 points, et chaque indice en retire 1, jusqu'à 5.",
+    "Entraînement propose autant de nouvelles grilles que tu veux, et le calendrier garde celles des jours précédents. Elles ne rapportent pas de points."
   ],
   "today": "Grille du jour",
   "level.1": "Facile", "level.2": "Moyen", "level.3": "Difficile",
@@ -25,7 +26,11 @@
   "results": "Tes résultats",
   "score_label": "Points", "score_unit": "points", "solved_label": "Terminées", "alone_label": "Sans indice",
   "points": { "one": "1 point", "other": "{n} points" },
-  "day.solved": "{date} : terminée", "day.not": "{date} : pas terminée",
+  "day.solved": "{date} : terminée", "day.later": "{date} : terminée plus tard", "day.not": "{date} : pas terminée",
+  "month.before": "Mois précédent", "month.after": "Mois suivant", "month.text": "Choisis un jour pour jouer sa grille.",
+  "practice": "Entraînement", "practice.text": "Choisis un niveau pour une nouvelle grille. L'entraînement ne rapporte pas de points.",
+  "practice.going": "Tu as une grille à finir : {name}, {left}.", "practice.replace": "En commencer une autre",
+  "practice.result": "L'entraînement ne rapporte pas de points.", "another": "Une autre grille",
   "scoreboard": "Classement", "you": "{name} (toi)", "exit": "Quitter", "back": "Retour",
   "board": "Grille de Sudoku",
   "undo": "Annuler", "erase": "Effacer", "notes": "Notes", "hint": "Indice",

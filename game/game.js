@@ -6,7 +6,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var t = function (key, vars) { return E.t(key, vars); };
 
-  var app = { info: null, puzzles: null, save: D.clean(null), place: "free", who: "", settings: {}, today: D.dateKey(new Date()) };
+  var app = { info: null, puzzles: null, save: D.clean(null), place: "free", who: "", settings: {}, today: D.dateKey(new Date()),
+    before: false,   // the calendar shows the month before
+    wanted: null };  // the practice puzzle to start, once the learner says to leave the one being played
   var game = null;   // the puzzle being played
   var cells = [];    // its cells on the page
 
@@ -53,19 +55,87 @@
     $("st-solved").textContent = E.number(st.solved);
     $("st-alone").textContent = E.number(st.alone);
 
-    var month = D.month(app.save, app.place, app.today), box = $("month");
-    $("month-name").textContent = dateText(app.today, { month: "long", year: "numeric" });
+    renderMonth();
+    renderPractice();
+    $("leave").hidden = !(app.info && app.info.canExit);
+    loadScores();
+  }
+
+  /** The calendar. A previous day is a button that opens its puzzle, as practice. */
+  function renderMonth() {
+    var shown = app.before ? D.monthBefore(app.today) : app.today, month = D.month(app.save, app.place, shown), box = $("month");
+    $("month-name").textContent = dateText(shown, { month: "long", year: "numeric" });
+    $("month-before").disabled = app.before;
+    $("month-after").disabled = !app.before;
+    $("month-before").hidden = $("month-after").hidden = $("month-text").hidden = !practicing();
     box.textContent = "";
     month.days.forEach(function (d, i) {
       var li = document.createElement("li");
-      li.textContent = d.day;
+      var text = d.key > app.today ? dateText(d.key) : t(d.solved ? "day.solved" : d.later ? "day.later" : "day.not", { date: dateText(d.key) }), on = li;
+      if (d.key <= app.today && practicing()) {
+        on = document.createElement("button");
+        on.type = "button";
+        on.disabled = !app.puzzles;
+        on.onclick = function () { choosePractice({ d: d.key }); };
+        li.appendChild(on);
+      }
+      on.textContent = d.day;
+      on.setAttribute("aria-label", text);
       if (!i) li.style.gridColumnStart = month.blanks + 1;
-      li.className = (d.solved ? "solved " : "") + (d.key === app.today ? "now " : "") + (d.key > app.today ? "later" : "");
-      li.setAttribute("aria-label", d.key > app.today ? dateText(d.key) : t(d.solved ? "day.solved" : "day.not", { date: dateText(d.key) }));
+      li.className = (d.solved ? "solved " : d.later ? "solved-later " : "") + (d.key === app.today ? "now " : "") + (d.key > app.today ? "later" : "");
       box.appendChild(li);
     });
-    $("leave").hidden = !(app.info && app.info.canExit);
-    loadScores();
+  }
+
+  // ---------------------------------------------------------------- practice: previous days' puzzles, and new ones
+
+  function practicing() { return app.settings.practice !== false; }
+  /** The practice puzzle being played here, if one is. */
+  function practiceNow() { var x = app.save.x; return x && x.w === app.place && !x.r ? x : null; }
+
+  function renderPractice() {
+    var x = practiceNow(), box = $("practice-levels"), going = x && x.n !== x.g;
+    $("practice").hidden = !practicing();
+    $("practice-text").textContent = !going ? t("practice.text")
+      : t("practice.going", { name: x.d ? dateText(x.d, { day: "numeric", month: "long" }) : t("level." + x.l), left: t("left", { n: x.n.split(".").length - 1 }) });
+    box.textContent = "";
+    function add(text, run, next) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "eg-button" + (next ? " eg-next" : "");
+      b.textContent = text;
+      b.disabled = !app.puzzles;
+      b.onclick = run;
+      box.appendChild(b);
+      return b;
+    }
+    if (app.wanted) {             // another puzzle is chosen while one is being played
+      var wanted = app.wanted;
+      add(t("continue"), function () { app.wanted = null; open(x); }, true).focus({ preventScroll: true });
+      add(t("practice.replace"), function () { startPractice(wanted); });
+      $("practice").scrollIntoView({ block: "nearest" });
+      return;
+    }
+    if (going) add(t("continue"), function () { open(x); }, true);
+    [1, 2, 3].forEach(function (l) { add(t("level." + l), function () { choosePractice({ l: l }); }); });
+    box.classList.toggle("going", !!going);
+  }
+
+  /** what: {d: a day} or {l: a level}. A puzzle being played is only left when the learner says so. */
+  function choosePractice(what) {
+    var x = practiceNow(), daily = app.save.p[app.place];
+    if (what.d && (what.d === app.today || (daily && !daily.r && daily.d === what.d && daily.n !== daily.g))) return start();
+    if (x && what.d && x.d === what.d) return open(x);
+    if (x && x.n !== x.g) { app.wanted = what; return renderPractice(); }
+    startPractice(what);
+  }
+  function startPractice(what) {
+    var p = what.d ? D.puzzleOn(app.puzzles, what.d, app.place, app.settings.puzzle_mode === "same" ? "" : app.who, app.settings.level)
+      : D.anyPuzzle(app.puzzles, what.l);
+    app.wanted = null;
+    app.save.x = { w: app.place, d: what.d || "", l: p.level, g: p.givens, n: p.givens, c: "", h: 0, r: 0, p: 0 };
+    persist();
+    open(app.save.x);
   }
 
   /** The scoreboard, on the Edugame Hub games page only. */
@@ -94,7 +164,7 @@
     E.setBack(name === "game" ? { label: "back", run: goHome } : null);
     window.scrollTo(0, 0);
   }
-  function goHome() { game = null; renderHome(); screen("home"); $("play").focus(); }
+  function goHome() { game = null; app.wanted = null; renderHome(); screen("home"); $("play").focus(); }
   function problem(text) { $("error").textContent = text || ""; $("error").hidden = !text; }
 
   // ---------------------------------------------------------------- a puzzle
@@ -123,16 +193,22 @@
     var board = S.board({ size: 9, box: [3, 3], givens: rec.g });
     game = {
       rec: rec, board: board, now: S.values(board, rec.n), notes: D.unpackNotes(rec.c, board.total), answer: S.solution(board),
-      at: board.givens.indexOf(0), noting: false, past: [], hint: null, over: !!rec.r
+      at: board.givens.indexOf(0), noting: false, past: [], hint: null, over: !!rec.r, practice: rec === app.save.x
     };
     build();
-    $("game-level").textContent = t("level." + rec.l);
+    heading();
     $("game").classList.toggle("over", game.over);
     $("result").hidden = !game.over;
     screen("game");
     if (game.over) showResult(rec.p); else say("", t("start"));
     draw();
     focus();
+  }
+
+  function heading() {
+    var rec = game.rec, day = rec.d && (game.practice || rec.d !== app.today);
+    $("game-name").textContent = day ? dateText(rec.d, { day: "numeric", month: "long" }) : t(game.practice ? "practice" : "today");
+    $("game-level").textContent = t("level." + rec.l);
   }
 
   function build() {
@@ -201,7 +277,8 @@
       btn.setAttribute("aria-label", t("number_left", { v: v, n: left }));
     });
     $("notes").setAttribute("aria-pressed", String(game.noting));
-    $("worth").textContent = t("points", { n: game.over ? game.rec.p : D.points(game.rec.h) });       // one less with each hint
+    // The points left, one less with each hint. A practice puzzle has none, and the result says them once it's solved.
+    $("worth").textContent = game.over ? "" : !game.practice ? t("points", { n: D.points(game.rec.h) }) : game.rec.d ? t("practice") : "";
     $("undo").disabled = !game.past.length;
     $("game").classList.toggle("hinting", !!h);
     return bad;
@@ -310,7 +387,11 @@
     var rec = game.rec, key = rec.d;
     game.over = true;
     rec.r = 1;
-    rec.p = D.addSolved(app.save, app.place, key, rec.h);
+    if (!game.practice) rec.p = D.addSolved(app.save, app.place, key, rec.h);
+    else {
+      if (key) D.addLater(app.save, app.place, key);
+      delete app.save.x;
+    }
     rec.c = "";
     persist();
     draw();
@@ -322,8 +403,9 @@
     $("result").hidden = false;
     showResult(rec.p);
     E.say(t("solved") + " " + $("result-points").textContent);
-    $("result-standing").textContent = t("saving");
     $("done").focus({ preventScroll: true });
+    if (game.practice) return;
+    $("result-standing").textContent = t("saving");
     E.finish({ score: rec.p }).then(function (res) {
       var st = res && res.platform && res.platform.standing;
       $("result-standing").textContent = st ? t("standing", { rank: st.rank, of: st.of }) : "";
@@ -332,7 +414,8 @@
   function showResult(points) {
     if (E.look) { $("result-badge").textContent = ""; $("result-badge").appendChild(E.look.badge(true)); }
     $("result-title").textContent = t("solved");
-    $("result-points").textContent = t("solved.points", { points: t("points", { n: points }), total: t("points", { n: D.stats(app.save, app.place).points }) });
+    $("another").hidden = !game.practice || !!game.rec.d;
+    $("result-points").textContent = game.practice ? t("practice.result") : t("solved.points", { points: t("points", { n: points }), total: t("points", { n: D.stats(app.save, app.place).points }) });
     $("result-standing").textContent = "";
   }
 
@@ -351,6 +434,9 @@
   $("hint").onclick = hint;
   $("play").onclick = start;
   $("done").onclick = goHome;
+  $("another").onclick = function () { startPractice({ l: game.rec.l }); };
+  $("month-before").onclick = function () { app.before = true; renderMonth(); $("month-after").focus(); };
+  $("month-after").onclick = function () { app.before = false; renderMonth(); $("month-before").focus(); };
   $("leave").onclick = function () { E.exit(); };
 
   function playing() { return !!game && !game.over && !$("game").hidden; }
@@ -382,7 +468,7 @@
   E.on("languagechange", function () {
     if (!$("home").hidden) return renderHome();
     if (!game) return;
-    $("game-level").textContent = t("level." + game.rec.l);
+    heading();
     game.hint = null;
     if (game.over) showResult(game.rec.p); else say("", t("left", { n: game.now.filter(function (v) { return !v; }).length }));
     draw();

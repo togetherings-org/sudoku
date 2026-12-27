@@ -47,6 +47,16 @@
     return spec;
   }
 
+  /** A practice puzzle of a level: any of the list's, with its numbers swapped and its rows and columns moved around. */
+  function anyPuzzle(puzzles, level, random) {
+    random = random || Math.random;
+    var list = puzzles.levels[level], cells = puzzles.size * puzzles.size, at = Math.floor(random() * (list.length / cells));
+    var spec = { size: puzzles.size, box: puzzles.box, givens: list.slice(at * cells, (at + 1) * cells) };
+    spec = S.disguise(spec, S.seeded(Math.floor(random() * 4294967296)));
+    spec.level = level;
+    return spec;
+  }
+
   /** Solving is worth 10 points. Each hint takes 1 away, down to 5. */
   var MOST = 10, LEAST = 5;
   function points(hints) { return Math.max(LEAST, MOST - hints); }
@@ -56,14 +66,17 @@
   /** Kept small, for SCORM's 4,096 characters:
    *   {v: 1, p: {place: {d: "2026-12-27", l: level, g: givens, n: numbers so far, c: notes, h: hints, r: 1 when solved, p: points}},
    *    s: {place: [solved, points, last day solved (dayNumber), solved without a hint]},
-   *    m: {place: {"2026-12": days solved, as bits}}}
+   *    m: {place: {"2026-12": days solved, as bits}},
+   *    l: {place: the same, for days solved later, as practice},
+   *    x: the practice puzzle being played, as in p, with w: its place, and d: "" for one that isn't a day's}
    *  A place is "free", or "c<challenge id>" on the Edugame Hub games page. */
   var PLACES = 5, MONTHS = 2;
 
   function object(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
   function clean(saved) {
     var s = object(saved) && saved.v === 1 ? saved : { v: 1 };
-    ["p", "s", "m"].forEach(function (k) { if (!object(s[k])) s[k] = {}; });
+    ["p", "s", "m", "l"].forEach(function (k) { if (!object(s[k])) s[k] = {}; });
+    if (!object(s.x) || String(s.x.g).length !== 81 || String(s.x.n).length !== 81) delete s.x;
     return s;
   }
   function num(n) { return typeof n === "number" && isFinite(n) ? n : 0; }
@@ -84,44 +97,51 @@
     var a = Array.isArray(save.s[place]) ? save.s[place] : [];
     return { solved: num(a[0]), points: num(a[1]), last: a.length > 2 ? num(a[2]) : -1, alone: num(a[3]) };
   }
-  function solvedOn(save, place, key) {
-    var bits = object(save.m[place]) ? num(save.m[place][key.slice(0, 7)]) : 0;
-    return !!(bits & (1 << (+key.slice(8) - 1)));
+  function has(months, key) { return !!((object(months) ? num(months[key.slice(0, 7)]) : 0) & (1 << (+key.slice(8) - 1))); }
+  function mark(all, place, key) {
+    var months = object(all[place]) ? all[place] : (all[place] = {}), month = key.slice(0, 7);
+    months[month] = num(months[month]) | (1 << (+key.slice(8) - 1));
+    Object.keys(months).sort().slice(0, -MONTHS).forEach(function (old) { delete months[old]; });
   }
+  function solvedOn(save, place, key) { return has(save.m[place], key); }
+  function solvedLater(save, place, key) { return has(save.l[place], key); }
 
   /** A puzzle solved: its points and its day go into the results. Returns the points. */
   function addSolved(save, place, key, hints) {
     var st = stats(save, place), got = points(hints);
     save.s[place] = [st.solved + 1, st.points + got, Math.max(st.last, dayNumber(key)), st.alone + (hints ? 0 : 1)];
-    var months = object(save.m[place]) ? save.m[place] : (save.m[place] = {});
-    var month = key.slice(0, 7);
-    months[month] = num(months[month]) | (1 << (+key.slice(8) - 1));
-    Object.keys(months).sort().slice(0, -MONTHS).forEach(function (old) { delete months[old]; });
+    mark(save.m, place, key);
     prune(save);
     return got;
   }
+  /** A previous day's puzzle solved as practice: only the calendar shows it. */
+  function addLater(save, place, key) { if (!solvedOn(save, place, key)) mark(save.l, place, key); prune(save); }
 
   /** Keep the places played most lately, so the save stays small. */
   function prune(save) {
     function last(k) { return Math.max(save.p[k] ? dayNumber(save.p[k].d) : -1, stats(save, k).last); }
-    Object.keys(save.p).concat(Object.keys(save.s)).filter(function (k, i, all) { return all.indexOf(k) === i; })
+    Object.keys(save.p).concat(Object.keys(save.s), Object.keys(save.l)).filter(function (k, i, all) { return all.indexOf(k) === i; })
       .sort(function (a, b) { return last(b) - last(a); }).slice(PLACES)
-      .forEach(function (k) { delete save.p[k]; delete save.s[k]; delete save.m[k]; });
+      .forEach(function (k) { delete save.p[k]; delete save.s[k]; delete save.m[k]; delete save.l[k]; });
   }
 
-  /** The month of a day, for the calendar: {blanks: empty places before the 1st (weeks start on Monday), days: [{key, solved}]}. */
+  /** The month of a day, for the calendar: {blanks: empty places before the 1st (weeks start on Monday), days: [{key, day, solved, later}]}. */
   function month(save, place, key) {
     var p = key.split("-"), days = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(), out = [];
     for (var d = 1; d <= days; d++) {
       var k = key.slice(0, 8) + pad(d);
-      out.push({ key: k, day: d, solved: solvedOn(save, place, k) });
+      out.push({ key: k, day: d, solved: solvedOn(save, place, k), later: solvedLater(save, place, k) });
     }
     return { blanks: weekday(key.slice(0, 8) + "01"), days: out };
   }
 
+  /** The first day of the month before a day's. */
+  function monthBefore(key) { return new Date(utc(key.slice(0, 8) + "01") - 86400000).toISOString().slice(0, 8) + "01"; }
+
   return {
     hash: hash, dateKey: dateKey, dayNumber: dayNumber, weekday: weekday, WEEK: WEEK, levelOn: levelOn, puzzleOn: puzzleOn,
     MOST: MOST, LEAST: LEAST, points: points, clean: clean, packNotes: packNotes, unpackNotes: unpackNotes, stats: stats,
-    solvedOn: solvedOn, addSolved: addSolved, prune: prune, month: month
+    anyPuzzle: anyPuzzle, solvedOn: solvedOn, solvedLater: solvedLater, addSolved: addSolved, addLater: addLater, prune: prune,
+    month: month, monthBefore: monthBefore
   };
 });

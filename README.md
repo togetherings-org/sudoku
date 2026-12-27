@@ -21,8 +21,10 @@ in Moodle and other SCORM 1.2 learning systems, and on RACHEL. On
   | Wednesday to Friday | Medium | Naked single, or a pointing pair |
   | Saturday and Sunday | Hard | Naked or hidden pair, naked triple, or X-Wing |
 
-- **Points:** 10 for solving, and each hint takes 1 away, down to 5. The scoreboard adds them up. There's no timer, and a puzzle
-  left half-way waits.
+- **Points:** 10 for solving, and each hint takes 1 away, down to 5. The points left show while playing, and the scoreboard adds
+  them up. There's no timer, and a puzzle left half-way waits.
+- **Practice:** new puzzles at any level, as many as you like, and the puzzles of previous days: choose a day in the calendar, this month
+  or last month. Practice never counts for points. A day solved this way is a lighter color in the calendar.
 - **Hints** name the technique and explain it, one step at a time. When a number is wrong, the hint says that first.
 - **Clashes** (the same number twice in a row, column, or box) are marked at once. A number that's wrong but doesn't clash isn't.
 - **Notes** are small numbers in a cell. Writing a number clears it from the notes beside it.
@@ -33,6 +35,7 @@ in Moodle and other SCORM 1.2 learning systems, and on RACHEL. On
 |---|---|---|
 | Level of the daily puzzle | Easy to hard through the week, or always easy, medium, or hard | Through the week |
 | Daily puzzle | A different puzzle for each learner, or the same one for everyone | Different |
+| Allow practice puzzles | On or off | On |
 
 On the games page, the server's clock picks the day. Elsewhere, the device's does.
 

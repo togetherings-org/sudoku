@@ -18,7 +18,8 @@
     "Fill the board so that every row, every column, and every box has each number from 1 to 9 once.",
     "Choose a cell, then a number. The bold numbers are the puzzle's own and can't be changed.",
     "Turn on Notes to write small numbers in a cell: the ones it could still be.",
-    "Hint shows where to look and why. Solving gives 10 points, and each hint takes 1 away, down to 5."
+    "Hint shows where to look and why. Solving gives 10 points, and each hint takes 1 away, down to 5.",
+    "Practice has as many new puzzles as you like, and the calendar has the previous days' puzzles. They don't count for points."
   ],
   "today": "Today's puzzle",
   "level.1": "Easy", "level.2": "Medium", "level.3": "Hard",
@@ -30,7 +31,11 @@
   "results": "Your results",
   "score_label": "Points", "score_unit": "points", "solved_label": "Solved", "alone_label": "Without hints",
   "points": { "one": "1 point", "other": "{n} points" },
-  "day.solved": "{date}: solved", "day.not": "{date}: not solved",
+  "day.solved": "{date}: solved", "day.later": "{date}: solved later", "day.not": "{date}: not solved",
+  "month.before": "Previous month", "month.after": "Next month", "month.text": "Choose a day to play its puzzle.",
+  "practice": "Practice", "practice.text": "Choose a level for a new puzzle. Practice doesn't count for points.",
+  "practice.going": "You have a puzzle to finish: {name}, {left}.", "practice.replace": "Start a new one",
+  "practice.result": "Practice doesn't count for points.", "another": "Play another",
   "scoreboard": "Scoreboard", "you": "{name} (you)", "exit": "Leave", "back": "Back",
   "board": "Sudoku board",
   "undo": "Undo", "erase": "Erase", "notes": "Notes", "hint": "Hint",

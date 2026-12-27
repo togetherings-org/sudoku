@@ -47,6 +47,10 @@
       "choices": [
         { "value": "each", "label": "A different puzzle for each learner" }, { "value": "same", "label": "The same puzzle for everyone" }
       ]
+    },
+    {
+      "key": "practice", "type": "boolean", "label": "Allow practice puzzles", "default": true,
+      "help": "New puzzles, and those of previous days. They never count on the scoreboard."
     }
   ],
   "exclude": ["tests/*", "docs/*"],

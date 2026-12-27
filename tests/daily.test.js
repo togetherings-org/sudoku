@@ -48,6 +48,32 @@ test("a daily puzzle can be solved with the game's hints alone", () => {
   }
 });
 
+test("practice puzzles have one solution, their level, and don't come in an order", () => {
+  const seen = new Set();
+  for (const level of [1, 2, 3]) {
+    for (let i = 0; i < 20; i++) {
+      const p = D.anyPuzzle(puzzles, level, S.seeded(level * 100 + i)), b = S.board(p);
+      assert.equal(S.solve(b).length, 1);
+      assert.equal(p.level, level);
+      seen.add(p.givens);
+    }
+  }
+  assert.equal(seen.size, 60);
+});
+
+test("a previous day solved later shows in the calendar, with no points", () => {
+  const save = D.clean(null);
+  D.addSolved(save, "free", "2026-12-20", 0);
+  D.addLater(save, "free", "2026-12-20");
+  D.addLater(save, "free", "2026-12-21");
+  D.addLater(save, "free", "2026-11-30");
+  const days = D.month(save, "free", "2026-12-27").days;
+  assert.deepEqual([days[19].solved, days[19].later, days[20].solved, days[20].later], [true, false, false, true]);
+  assert.ok(D.month(save, "free", D.monthBefore("2026-12-27")).days[29].later);
+  assert.deepEqual([D.stats(save, "free").solved, D.stats(save, "free").points], [1, 10]);
+  assert.deepEqual([D.monthBefore("2027-01-15"), D.monthBefore("2027-03-31")], ["2026-12-01", "2027-02-01"]);
+});
+
 test("points", () => {
   assert.deepEqual([0, 1, 5, 9].map(D.points), [10, 9, 5, 5]);
 });
@@ -65,8 +91,10 @@ test("results, the month, and a save that stays small", () => {
     const place = "c" + (100000 + c);
     for (let i = 0; i < 90; i++) D.addSolved(save, place, day(i + 90 * c), i % 3 ? 0 : 2);
     save.p[place] = { d: day(90 + 90 * c), l: 3, g: ".".repeat(81), n: "9".repeat(81), c: "e7".repeat(81), h: 12, r: 0, p: 0 };
+    for (let i = 0; i < 90; i++) D.addLater(save, place, day(i + 90 * c));
     D.prune(save);
   }
+  save.x = { ...save.p.c100008, w: "c100008", d: "2026-12-24" };
   assert.equal(Object.keys(save.s).length, 5);
   assert.ok(JSON.stringify(save).length < 3900, String(JSON.stringify(save).length));
   const st = D.stats(save, "c100008");
@@ -78,6 +106,6 @@ test("results, the month, and a save that stays small", () => {
 });
 
 test("a damaged save starts again", () => {
-  assert.deepEqual(D.clean({ v: 1, p: [], s: 3 }), { v: 1, p: {}, s: {}, m: {} });
-  assert.deepEqual(D.clean("x"), { v: 1, p: {}, s: {}, m: {} });
+  assert.deepEqual(D.clean({ v: 1, p: [], s: 3, x: { g: "12" } }), { v: 1, p: {}, s: {}, m: {}, l: {} });
+  assert.deepEqual(D.clean("x"), { v: 1, p: {}, s: {}, m: {}, l: {} });
 });
