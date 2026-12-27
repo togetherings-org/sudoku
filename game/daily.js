@@ -28,11 +28,11 @@
 
   // ---------------------------------------------------------------- the puzzle
 
-  /** Easy on Monday and Tuesday, medium to Friday, hard on the weekend. */
+  /** With the coach's "week" setting: easy on Monday and Tuesday, medium to Friday, hard on the weekend. */
   var WEEK = [1, 1, 2, 2, 2, 3, 3];
 
-  /** The day's level. setting: "week" (above), or "1", "2", "3" for the same every day. */
-  function levelOn(key, setting) { return +setting || WEEK[weekday(key)]; }
+  /** The day's level. setting: "week" (above), or "1", "2", "3" for the same every day. Medium without one. */
+  function levelOn(key, setting) { return setting === "week" ? WEEK[weekday(key)] : +setting || 2; }
 
   /** The day's puzzle: {size, box, givens, level}. puzzles is puzzles/9.json. Each player goes through a level's list one day
    *  at a time, from a starting point set by where they play (scope) and, when everyone gets their own, who they are. The
@@ -57,18 +57,20 @@
     return spec;
   }
 
-  /** Solving is worth 10 points. Each hint takes 1 away, down to 5. */
-  var MOST = 10, LEAST = 5;
-  function points(hints) { return Math.max(LEAST, MOST - hints); }
+  /** A day's puzzle is worth 10 points on its day and the two after it (a learner may have no power or device for a while), then 1
+   *  less for each day. Each hint takes 1 away too. */
+  var MOST = 10, GRACE = 2;
+  function late(key, today) { return Math.max(0, dayNumber(today) - dayNumber(key) - GRACE); }
+  function points(key, today, hints) { return Math.max(0, MOST - late(key, today) - (hints || 0)); }
 
   // ---------------------------------------------------------------- the save
 
   /** Kept small, for SCORM's 4,096 characters:
    *   {v: 1, p: {place: {d: "2026-12-27", l: level, g: givens, n: numbers so far, c: notes, h: hints, r: 1 when solved, p: points}},
-   *    s: {place: [solved, points, last day solved (dayNumber), solved without a hint]},
+   *    s: {place: [days' puzzles solved, points, last day solved (dayNumber), solved without a hint]},
    *    m: {place: {"2026-12": days solved, as bits}},
-   *    l: {place: the same, for days solved later, as practice},
-   *    x: the practice puzzle being played, as in p, with w: its place, and d: "" for one that isn't a day's}
+   *    l: {place: the same, for days solved when they were worth less, or nothing},
+   *    x: the other puzzle being played: a previous day's or a practice one, as in p, with w: its place, and d: "" for one that isn't a day's}
    *  A place is "free", or "c<challenge id>" on the Edugame Hub games page. */
   var PLACES = 5, MONTHS = 2;
 
@@ -106,15 +108,20 @@
   function solvedOn(save, place, key) { return has(save.m[place], key); }
   function solvedLater(save, place, key) { return has(save.l[place], key); }
 
-  /** A puzzle solved: its points and its day go into the results. Returns the points. */
-  function addSolved(save, place, key, hints) {
-    var st = stats(save, place), got = points(hints);
+  /** Whether a day's puzzle still gives points: it's recent enough, and not solved yet. */
+  function counts(save, place, key, today) {
+    return key <= today && points(key, today) > 0 && !solvedOn(save, place, key) && !solvedLater(save, place, key);
+  }
+
+  /** A day's puzzle solved: its points and its day go into the results. Returns the points. */
+  function addSolved(save, place, key, hints, today) {
+    var st = stats(save, place), got = points(key, today || key, hints);
     save.s[place] = [st.solved + 1, st.points + got, Math.max(st.last, dayNumber(key)), st.alone + (hints ? 0 : 1)];
-    mark(save.m, place, key);
+    mark(late(key, today || key) ? save.l : save.m, place, key);
     prune(save);
     return got;
   }
-  /** A previous day's puzzle solved as practice: only the calendar shows it. */
+  /** A previous day's puzzle solved when it's worth nothing: only the calendar shows it. */
   function addLater(save, place, key) { if (!solvedOn(save, place, key)) mark(save.l, place, key); prune(save); }
 
   /** Keep the places played most lately, so the save stays small. */
@@ -140,7 +147,7 @@
 
   return {
     hash: hash, dateKey: dateKey, dayNumber: dayNumber, weekday: weekday, WEEK: WEEK, levelOn: levelOn, puzzleOn: puzzleOn,
-    MOST: MOST, LEAST: LEAST, points: points, clean: clean, packNotes: packNotes, unpackNotes: unpackNotes, stats: stats,
+    MOST: MOST, points: points, counts: counts, clean: clean, packNotes: packNotes, unpackNotes: unpackNotes, stats: stats,
     anyPuzzle: anyPuzzle, solvedOn: solvedOn, solvedLater: solvedLater, addSolved: addSolved, addLater: addLater, prune: prune,
     month: month, monthBefore: monthBefore
   };

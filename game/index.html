@@ -19,10 +19,20 @@
       <button type="button" id="play" class="eg-button eg-next" disabled></button>
       <p id="error" class="error" hidden></p>
     </section>
+    <section id="kept" class="eg-box" hidden>
+      <h2 data-t="kept"></h2>
+      <p id="kept-text" class="eg-quiet"></p>
+      <button type="button" id="kept-continue" class="eg-button eg-next" data-t="continue"></button>
+      <button type="button" id="kept-replace" class="eg-button" data-t="kept.replace" hidden></button>
+    </section>
     <section id="practice" class="eg-box" hidden>
       <h2 data-t="practice"></h2>
-      <p id="practice-text" class="eg-quiet"></p>
-      <div id="practice-levels"></div>
+      <p class="eg-quiet" data-t="practice.text"></p>
+      <div id="practice-levels">
+        <button type="button" class="eg-button" data-l="1" disabled></button>
+        <button type="button" class="eg-button" data-l="2" disabled></button>
+        <button type="button" class="eg-button" data-l="3" disabled></button>
+      </div>
     </section>
   </div>
   <section class="eg-box results">

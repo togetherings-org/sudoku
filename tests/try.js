@@ -5,7 +5,7 @@
   var E = window.EduGame, D = window.SudokuDaily, today = new Date(), ready = E.ready.bind(E);
   function at(key) { try { return localStorage.getItem("try:" + key); } catch (e) { return null; } }
   function put(key, v) { try { localStorage.setItem("try:" + key, v); } catch (e) { /* no storage here */ } }
-  var level = at("level") || "week";
+  var level = at("level") || "2";
   var save = null;
   try { save = JSON.parse(at("save-" + level)); } catch (e) { /* start again */ }
   if (!save) {

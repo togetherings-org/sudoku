@@ -35,10 +35,10 @@
   },
   "settings": [
     {
-      "key": "level", "type": "choice", "label": "Level of the daily puzzle", "default": "week",
+      "key": "level", "type": "choice", "label": "Level of the daily puzzle", "default": "2",
       "choices": [
-        { "value": "week", "label": "Easy on Monday to hard on the weekend" },
-        { "value": "1", "label": "Always easy" }, { "value": "2", "label": "Always medium" }, { "value": "3", "label": "Always hard" }
+        { "value": "1", "label": "Easy" }, { "value": "2", "label": "Medium" }, { "value": "3", "label": "Hard" },
+        { "value": "week", "label": "Easy on Monday to hard on the weekend" }
       ]
     },
     {
@@ -50,7 +50,7 @@
     },
     {
       "key": "practice", "type": "boolean", "label": "Allow practice puzzles", "default": true,
-      "help": "New puzzles, and those of previous days. They never count on the scoreboard."
+      "help": "New puzzles at any level, and previous days' puzzles that no longer give points. They never count on the scoreboard."
     }
   ],
   "exclude": ["tests/*", "docs/*"],

@@ -53,8 +53,10 @@ h3 { font-size: 1.1rem; }
 #result .buttons { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
 #practice-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
 #practice-levels .eg-button { padding: .5rem .25rem; }
-#practice-levels .eg-next { grid-column: 1 / -1; }
-#practice-levels .eg-next:not(:only-child) + .eg-button:last-child { grid-column: 1 / -1; }
+#kept { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+#kept > :not(button) { grid-column: 1 / -1; }
+#kept .eg-button { padding: .5rem .25rem; }
+#kept[hidden] { display: none; }
 #board-wrap { margin-top: 1rem; }
 #scores { width: 100%; border-collapse: collapse; }
 #scores td { padding: .25rem .4rem; border-bottom: 1px solid var(--line); }
@@ -117,7 +119,7 @@ h3 { font-size: 1.1rem; }
   html[data-look] .eg-header { flex-wrap: nowrap; padding: 6px 10px; gap: 8px; }
   #home { grid-template-columns: minmax(0, 26rem); }
   #logo { width: min(50%, 12rem); }
-  #game { --c: min(calc((100vw - 1.25rem - 8px) / 9), calc((100vh - 23.5rem) / 9), 5rem); grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: 0 .625rem .6rem; }
+  #game { --c: min(calc((100vw - 1.25rem - 8px) / 9), calc((100vh - 24.5rem) / 9), 5rem); grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: 0 .625rem .6rem; }
   #board { margin: 0 auto; }
   #side { display: contents; }
   #side .when { order: -1; justify-content: space-between; color: var(--eg-on-page); width: calc(var(--c) * 9 + 8px); margin: 0 auto; }

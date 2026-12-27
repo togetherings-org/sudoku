@@ -7,7 +7,7 @@ Needs Edugame Kit and Playwright for Python. It checks that:
   * clashing numbers are marked, and a wrong one only when a hint is asked for;
   * hints explain every step to the end, and the points, the save, and the status are right;
   * coming back shows the puzzle as it was, and a solved one as solved;
-  * practice (new puzzles, and previous days') has no points, and one being played is kept;
+  * previous days' puzzles give the right points, once each, practice gives none, and one being played is kept;
   * How to play keeps the keyboard, French works, and the page shows no errors.
 How each screen looks and fits is checked by tests/screens.py.
 """
@@ -76,7 +76,7 @@ def main():
         assert cell(fixed) == str(given[fixed])
 
         # A clash is marked at once; a wrong number that doesn't clash, only by a hint
-        spot = empty[1]
+        spot = next(i for i in empty[1:] if any(given[i // 9 * 9:i // 9 * 9 + 9]))      # in a row with a given
         row = [given[x] for x in range(spot // 9 * 9, spot // 9 * 9 + 9) if given[x]]
         frame.click(".cell >> nth=%d" % spot)
         page.keyboard.press(str(row[0]))
@@ -110,10 +110,10 @@ def main():
             while frame.is_visible("#message-do") and frame.inner_text("#message-do") == "Next step":
                 frame.click("#message-do")
             frame.click("#message-do")
-        assert frame.inner_text("#result-points") == "You got 5 points. That makes 5 points in all."
+        assert frame.inner_text("#worth") == "" and frame.inner_text("#result-points") == "You got 0 points. That makes 0 points in all."
         page.wait_for_timeout(300)
         cmi, record = testing.saved(page, ID)
-        assert record["main"][0] == 5 and record["main"][1] == 1, record
+        assert record["main"][0] == 0 and record["main"][1] == 1, record
         assert cmi.get("cmi.core.lesson_status") == "passed", cmi
         assert not cmi.get("cmi.core.score.raw"), "Kolibri gets no score"
         assert len(cmi["cmi.suspend_data"]) < 1200, len(cmi["cmi.suspend_data"])
@@ -122,23 +122,34 @@ def main():
 
         frame = testing.open_game(page, base, lang="en", fresh=False)
         ready()
-        assert frame.inner_text("#st-points") == "5"
+        assert frame.inner_text("#st-points") == "0"
         frame.click("#play")
         assert frame.is_visible("#result"), "a solved puzzle opens as solved"
         frame.click("#done")
 
-        # Practice, once today's is solved: a new puzzle, then a previous day's, with no points for either
-        def solve():
+        # Once today's is solved: practice, and previous days
+        def solve(result):
             given, answer = frame.evaluate(ANSWER)
             for i, v in enumerate(given):
                 if not v:
                     frame.click(".cell >> nth=%d" % i)
                     page.keyboard.press(str(answer[i]))
-            assert frame.is_visible("#result") and frame.inner_text("#result-points") == "Practice doesn't count for points."
+            assert frame.is_visible("#result") and frame.inner_text("#result-points") == result, frame.inner_text("#result-points")
 
+        def ago(days):
+            """Chooses a previous day in the calendar, by its label; returns the label's end."""
+            label = frame.evaluate("n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }); }", days)
+            day = frame.locator("#month button[aria-label^='%s']" % label)
+            if not day.count():
+                frame.click("#month-before" if frame.is_enabled("#month-before") else "#month-after")
+            text = day.get_attribute("aria-label")
+            day.click()
+            return text[len(label) + 2:]
+
+        nothing = "This puzzle doesn't count for points."
         frame.click("#practice-levels button >> nth=0")
         assert frame.inner_text("#game-name") == "Practice" and frame.inner_text("#game-level") == "Easy" and frame.inner_text("#worth") == ""
-        solve()
+        solve(nothing)
         before = frame.evaluate(ANSWER)[0]
         frame.click("#another")
         assert frame.evaluate(ANSWER)[0] != before and not frame.is_visible("#result"), "another puzzle, not solved yet"
@@ -150,20 +161,36 @@ def main():
         # Coming back: the puzzle being played is kept until the learner says to leave it
         frame = testing.open_game(page, base, lang="en", fresh=False)
         ready()
-        assert frame.inner_text("#practice-text").startswith("You have a puzzle to finish: Easy, ")
-        frame.click("#month-before")
-        assert frame.locator("#month button").count() >= 28 and frame.is_disabled("#month-before")
-        frame.click("#month button >> nth=2")
-        assert frame.locator("#practice-levels button").all_inner_texts() == ["Continue", "Start a new one"]
-        frame.click("#practice-levels button >> nth=1")
-        assert frame.inner_text("#worth") == "Practice"
-        solve()
+        assert frame.inner_text("#kept-text").startswith("Easy, ") and not frame.is_visible("#kept-replace")
+        assert ago(2) == "not solved, 10 points"
+        frame.click("#kept-replace")
+        assert frame.inner_text("#worth") == "10 points" and frame.inner_text("#game-level") == "Medium"
+        solve("You got 10 points. That makes 10 points in all.")
         assert not frame.is_visible("#another")
         frame.click("#done")
-        assert frame.inner_text("#st-points") == "5" and frame.inner_text("#st-solved") == "1", "practice has no points"
-        assert "solved later" in frame.get_attribute("#month button >> nth=2", "aria-label")
+        assert ago(4) == "not solved, 8 points"
+        page.keyboard.press("h")
+        assert frame.inner_text("#worth") == "7 points"
+        solve("You got 7 points. That makes 17 points in all.")
+        frame.click("#done")
+        assert frame.inner_text("#st-points") == "17" and frame.inner_text("#st-solved") == "3"
+        page.wait_for_timeout(300)
+        record = testing.saved(page, ID)[1]
+        assert record["main"][:2] == [17, 3], record
+        for days, label in ((4, "solved later"), (12, "not solved")):       # solved before, and too old: no points
+            assert ago(days) == label, days
+            assert frame.inner_text("#worth") == "0 points"
+            solve(nothing)
+            frame.click("#done")
         page.wait_for_timeout(300)
         assert testing.saved(page, ID)[1]["main"][:2] == record["main"][:2], "practice isn't sent as a score"
+
+        # A puzzle left unfinished on an earlier day is kept apart, and today's can be played
+        frame.evaluate("""() => { const D = SudokuDaily, s = D.clean(null), d = new Date(); d.setDate(d.getDate() - 1);
+          s.p.free = { d: D.dateKey(d), l: 2, g: '.'.repeat(81), n: '1' + '.'.repeat(80), c: '', h: 0, r: 0, p: 0 }; EduGame.on('leave', () => EduGame.save(s)); return EduGame.save(s); }""")
+        frame = testing.open_game(page, base, lang="en", fresh=False)
+        ready()
+        assert frame.inner_text("#kept-text").endswith(", 80 cells left") and frame.inner_text("#play") == "Play today's puzzle"
 
         # French, by itself
         frame = testing.open_game(page, base, lang="fr")

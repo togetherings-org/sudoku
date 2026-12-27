@@ -22,9 +22,10 @@ test("every puzzle in the list has one solution and the level it says", () => {
   }
 });
 
-test("the level goes from easy to hard through the week", () => {
+test("the level: medium, one the coach chooses, or easy to hard through the week", () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(i => D.levelOn(day(i), "week")), [1, 1, 2, 2, 2, 3, 3]);
   assert.equal(D.levelOn(day(0), "3"), 3);
+  for (let i = 0; i < 7; i++) assert.equal(D.levelOn(day(i)), 2, "medium every day without a setting");
 });
 
 test("the same puzzle all day, and a new one each day for over a year", () => {
@@ -61,7 +62,7 @@ test("practice puzzles have one solution, their level, and don't come in an orde
   assert.equal(seen.size, 60);
 });
 
-test("a previous day solved later shows in the calendar, with no points", () => {
+test("a previous day solved for nothing shows in the calendar, with no points", () => {
   const save = D.clean(null);
   D.addSolved(save, "free", "2026-12-20", 0);
   D.addLater(save, "free", "2026-12-20");
@@ -75,7 +76,21 @@ test("a previous day solved later shows in the calendar, with no points", () => 
 });
 
 test("points", () => {
-  assert.deepEqual([0, 1, 5, 9].map(D.points), [10, 9, 5, 5]);
+  const ago = (days, hints) => D.points(day(0), day(days), hints);
+  assert.deepEqual([0, 1, 2, 3, 4, 11, 12, 40].map(d => ago(d, 0)), [10, 10, 10, 9, 8, 1, 0, 0]);
+  assert.deepEqual([1, 9, 10, 15].map(h => ago(0, h)), [9, 1, 0, 0]);
+  assert.deepEqual([ago(4, 3), ago(4, 8), ago(4, 9)], [5, 0, 0]);
+});
+
+test("each day gives points once, while it's recent", () => {
+  const save = D.clean(null), today = "2026-12-27", counts = key => D.counts(save, "free", key, today);
+  assert.deepEqual(["2026-12-28", "2026-12-27", "2026-12-25", "2026-12-16", "2026-12-15"].map(counts), [false, true, true, true, false]);
+  assert.equal(D.addSolved(save, "free", "2026-12-25", 0, today), 10);
+  assert.equal(D.addSolved(save, "free", "2026-12-20", 2, today), 3);
+  assert.deepEqual(["2026-12-25", "2026-12-20"].map(counts), [false, false]);
+  const st = D.stats(save, "free"), days = D.month(save, "free", today).days;
+  assert.deepEqual([st.solved, st.points, st.alone], [2, 13, 1]);
+  assert.deepEqual([days[24].solved, days[24].later, days[19].solved, days[19].later], [true, false, false, true]);
 });
 
 test("notes keep through the save", () => {

@@ -65,10 +65,12 @@ def play(page, how):
         page.click("#month button >> nth=0")
         if how == "leave":
             return
-        page.click("#practice-levels button >> nth=1")
+        page.click("#kept-replace")
         page.wait_for_selector(".cell")
         return
-    if how != "solved" or page.is_visible("#home"):
+    if how == "why":                                 # a hard puzzle: it always has a hint that rules numbers out
+        page.click("#practice-levels button >> nth=2")
+    elif page.is_visible("#home"):
         page.click("#play")
     page.wait_for_selector(".cell")
     if how == "start":
@@ -123,6 +125,7 @@ def shots(out, chromium, wanted):
         for how, theme, size, lang in wanted:
             w, h = SIZES[size]
             page = b.new_page(viewport={"width": w, "height": h})
+            page.add_init_script("{ let n = 7; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647; }")   # the same practice puzzles every time
             if sample:
                 page.add_init_script("if (!localStorage['edugame:org.togetherings.sudoku']) localStorage['edugame:org.togetherings.sudoku'] = %s;" % json.dumps(sample))
             page.on("console", lambda m: errors.append(m.text) if m.type in ("error", "warning") else None)
