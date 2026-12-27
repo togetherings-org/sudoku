@@ -13,16 +13,20 @@ in Moodle and other SCORM 1.2 learning systems, and on RACHEL. On
 
 ## How it plays
 
-- **One puzzle a day,** on the usual 9×9 board. The level goes up through the week:
+- **One puzzle a day,** on the usual 9×9 board, at the medium level.
+- **Points:** 10 for the daily puzzle, and each hint takes 1 away, down to 0. The points left show while playing, and the scoreboard adds
+  them up. There's no timer, and a puzzle left half-way waits.
+- **Previous days:** choose a day in the calendar, this month or last month, to play its puzzle. It still gives all 10 points for two
+  more days, for learners who had no power or device, then 1 less each day: 9 after three days, 8 after four, and none from the 12th day. Each
+  day gives points once. In a coach's challenge, days before it opened give none.
+- **Practice:** new puzzles, as many as you like, for no points:
 
-  | Days | Level | The hardest step it needs |
-  |---|---|---|
-  | Monday and Tuesday | Easy | Hidden single |
-  | Wednesday to Friday | Medium | Naked single, or a pointing pair |
-  | Saturday and Sunday | Hard | Naked or hidden pair, naked triple, or X-Wing |
+  | Level | The hardest step it needs |
+  |---|---|
+  | Easy | Hidden single |
+  | Medium | Naked single, or a pointing pair |
+  | Hard | Naked or hidden pair, naked triple, or X-Wing |
 
-- **Points:** 10 for solving, and each hint takes 1 away, down to 5. The scoreboard adds them up. There's no timer, and a puzzle
-  left half-way waits.
 - **Hints** name the technique and explain it, one step at a time. When a number is wrong, the hint says that first.
 - **Clashes** (the same number twice in a row, column, or box) are marked at once. A number that's wrong but doesn't clash isn't.
 - **Notes** are small numbers in a cell. Writing a number clears it from the notes beside it.
@@ -31,8 +35,9 @@ in Moodle and other SCORM 1.2 learning systems, and on RACHEL. On
 
 | Setting | Choices | Default |
 |---|---|---|
-| Level of the daily puzzle | Easy to hard through the week, or always easy, medium, or hard | Through the week |
+| Level of the daily puzzle | Easy, medium, hard, or easy on Monday to hard on the weekend | Medium |
 | Daily puzzle | A different puzzle for each learner, or the same one for everyone | Different |
+| Allow practice puzzles | On or off | On |
 
 On the games page, the server's clock picks the day. Elsewhere, the device's does.
 

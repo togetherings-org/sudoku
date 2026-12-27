@@ -22,9 +22,10 @@ test("every puzzle in the list has one solution and the level it says", () => {
   }
 });
 
-test("the level goes from easy to hard through the week", () => {
+test("the level: medium, one the coach chooses, or easy to hard through the week", () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(i => D.levelOn(day(i), "week")), [1, 1, 2, 2, 2, 3, 3]);
   assert.equal(D.levelOn(day(0), "3"), 3);
+  for (let i = 0; i < 7; i++) assert.equal(D.levelOn(day(i)), 2, "medium every day without a setting");
 });
 
 test("the same puzzle all day, and a new one each day for over a year", () => {
@@ -48,8 +49,48 @@ test("a daily puzzle can be solved with the game's hints alone", () => {
   }
 });
 
+test("practice puzzles have one solution, their level, and don't come in an order", () => {
+  const seen = new Set();
+  for (const level of [1, 2, 3]) {
+    for (let i = 0; i < 20; i++) {
+      const p = D.anyPuzzle(puzzles, level, S.seeded(level * 100 + i)), b = S.board(p);
+      assert.equal(S.solve(b).length, 1);
+      assert.equal(p.level, level);
+      seen.add(p.givens);
+    }
+  }
+  assert.equal(seen.size, 60);
+});
+
+test("a previous day solved for nothing shows in the calendar, with no points", () => {
+  const save = D.clean(null);
+  D.addSolved(save, "free", "2026-12-20", 0);
+  D.addLater(save, "free", "2026-12-20");
+  D.addLater(save, "free", "2026-12-21");
+  D.addLater(save, "free", "2026-11-30");
+  const days = D.month(save, "free", "2026-12-27").days;
+  assert.deepEqual([days[19].solved, days[19].later, days[20].solved, days[20].later], [true, false, false, true]);
+  assert.ok(D.month(save, "free", D.monthBefore("2026-12-27")).days[29].later);
+  assert.deepEqual([D.stats(save, "free").solved, D.stats(save, "free").points], [1, 10]);
+  assert.deepEqual([D.monthBefore("2027-01-15"), D.monthBefore("2027-03-31")], ["2026-12-01", "2027-02-01"]);
+});
+
 test("points", () => {
-  assert.deepEqual([0, 1, 5, 9].map(D.points), [10, 9, 5, 5]);
+  const ago = (days, hints) => D.points(day(0), day(days), hints);
+  assert.deepEqual([0, 1, 2, 3, 4, 11, 12, 40].map(d => ago(d, 0)), [10, 10, 10, 9, 8, 1, 0, 0]);
+  assert.deepEqual([1, 9, 10, 15].map(h => ago(0, h)), [9, 1, 0, 0]);
+  assert.deepEqual([ago(4, 3), ago(4, 8), ago(4, 9)], [5, 0, 0]);
+});
+
+test("each day gives points once, while it's recent", () => {
+  const save = D.clean(null), today = "2026-12-27", counts = key => D.counts(save, "free", key, today);
+  assert.deepEqual(["2026-12-28", "2026-12-27", "2026-12-25", "2026-12-16", "2026-12-15"].map(counts), [false, true, true, true, false]);
+  assert.equal(D.addSolved(save, "free", "2026-12-25", 0, today), 10);
+  assert.equal(D.addSolved(save, "free", "2026-12-20", 2, today), 3);
+  assert.deepEqual(["2026-12-25", "2026-12-20"].map(counts), [false, false]);
+  const st = D.stats(save, "free"), days = D.month(save, "free", today).days;
+  assert.deepEqual([st.solved, st.points, st.alone], [2, 13, 1]);
+  assert.deepEqual([days[24].solved, days[24].later, days[19].solved, days[19].later], [true, false, false, true]);
 });
 
 test("notes keep through the save", () => {
@@ -65,8 +106,10 @@ test("results, the month, and a save that stays small", () => {
     const place = "c" + (100000 + c);
     for (let i = 0; i < 90; i++) D.addSolved(save, place, day(i + 90 * c), i % 3 ? 0 : 2);
     save.p[place] = { d: day(90 + 90 * c), l: 3, g: ".".repeat(81), n: "9".repeat(81), c: "e7".repeat(81), h: 12, r: 0, p: 0 };
+    for (let i = 0; i < 90; i++) D.addLater(save, place, day(i + 90 * c));
     D.prune(save);
   }
+  save.x = { ...save.p.c100008, w: "c100008", d: "2026-12-24" };
   assert.equal(Object.keys(save.s).length, 5);
   assert.ok(JSON.stringify(save).length < 3900, String(JSON.stringify(save).length));
   const st = D.stats(save, "c100008");
@@ -78,6 +121,6 @@ test("results, the month, and a save that stays small", () => {
 });
 
 test("a damaged save starts again", () => {
-  assert.deepEqual(D.clean({ v: 1, p: [], s: 3 }), { v: 1, p: {}, s: {}, m: {} });
-  assert.deepEqual(D.clean("x"), { v: 1, p: {}, s: {}, m: {} });
+  assert.deepEqual(D.clean({ v: 1, p: [], s: 3, x: { g: "12" } }), { v: 1, p: {}, s: {}, m: {}, l: {} });
+  assert.deepEqual(D.clean("x"), { v: 1, p: {}, s: {}, m: {}, l: {} });
 });

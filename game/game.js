@@ -6,7 +6,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var t = function (key, vars) { return E.t(key, vars); };
 
-  var app = { info: null, puzzles: null, save: D.clean(null), place: "free", who: "", settings: {}, today: D.dateKey(new Date()) };
+  var app = { info: null, puzzles: null, save: D.clean(null), place: "free", who: "", settings: {}, today: D.dateKey(new Date()),
+    from: "",        // the day the coach's challenge opened
+    before: false,   // the calendar shows the month before
+    wanted: null };  // the puzzle to start, once the learner says to leave the one being played
   var game = null;   // the puzzle being played
   var cells = [];    // its cells on the page
 
@@ -38,7 +41,16 @@
 
   // ---------------------------------------------------------------- home
 
+  /** A day's puzzle left unfinished goes with the other puzzles, so today's can always be played. */
+  function tidy() {
+    var rec = app.save.p[app.place], x = kept();
+    if (!rec || rec.r || rec.d >= app.today || (rec.n !== rec.g && x)) return;
+    delete app.save.p[app.place];
+    if (rec.n !== rec.g) { rec.w = app.place; app.save.x = rec; }
+  }
+
   function renderHome() {
+    tidy();
     var rec = app.save.p[app.place], st = D.stats(app.save, app.place), done = D.solvedOn(app.save, app.place, app.today);
     var going = rec && !rec.r && rec.n !== rec.g;
     var date = going ? rec.d : app.today;
@@ -53,19 +65,91 @@
     $("st-solved").textContent = E.number(st.solved);
     $("st-alone").textContent = E.number(st.alone);
 
-    var month = D.month(app.save, app.place, app.today), box = $("month");
-    $("month-name").textContent = dateText(app.today, { month: "long", year: "numeric" });
+    renderMonth();
+    renderKept();
+    renderPractice();
+    $("leave").hidden = !(app.info && app.info.canExit);
+    loadScores();
+  }
+
+  /** The calendar. A previous day is a button that opens its puzzle, if it still gives points or practice is allowed. */
+  function renderMonth() {
+    var shown = app.before ? D.monthBefore(app.today) : app.today, month = D.month(app.save, app.place, shown), box = $("month");
+    $("month-name").textContent = dateText(shown, { month: "long", year: "numeric" });
+    $("month-before").disabled = app.before;
+    $("month-after").disabled = !app.before;
+    $("month-before").hidden = $("month-after").hidden = !practicing();
     box.textContent = "";
     month.days.forEach(function (d, i) {
       var li = document.createElement("li");
-      li.textContent = d.day;
+      var text = d.key > app.today ? dateText(d.key) : t(d.solved ? "day.solved" : d.later ? "day.later" : "day.not", { date: dateText(d.key) }), on = li;
+      if (counts(d.key)) text += ", " + t("points", { n: D.points(d.key, app.today) });
+      if (d.key <= app.today && (practicing() || counts(d.key) || d.key === app.today)) {
+        on = document.createElement("button");
+        on.type = "button";
+        on.disabled = !app.puzzles;
+        on.onclick = function () { choosePuzzle({ d: d.key }); };
+        li.appendChild(on);
+      }
+      on.textContent = d.day;
+      on.setAttribute("aria-label", text);
       if (!i) li.style.gridColumnStart = month.blanks + 1;
-      li.className = (d.solved ? "solved " : "") + (d.key === app.today ? "now " : "") + (d.key > app.today ? "later" : "");
-      li.setAttribute("aria-label", d.key > app.today ? dateText(d.key) : t(d.solved ? "day.solved" : "day.not", { date: dateText(d.key) }));
+      li.className = (d.solved ? "solved " : d.later ? "solved-later " : "") + (d.key === app.today ? "now " : "") + (d.key > app.today ? "later" : "");
       box.appendChild(li);
     });
-    $("leave").hidden = !(app.info && app.info.canExit);
-    loadScores();
+  }
+
+  // ---------------------------------------------------------------- other puzzles: previous days', and practice
+
+  function practicing() { return app.settings.practice !== false; }
+  /** A day's puzzle gives points while it's recent, and in a challenge only from the day it opened. */
+  function counts(key) { return !!key && key >= app.from && D.counts(app.save, app.place, key, app.today); }
+  /** The other puzzle being played here, if one is. */
+  function kept() { var x = app.save.x; return x && x.w === app.place && !x.r && x.n !== x.g ? x : null; }
+  function shortDate(key) { return dateText(key, { day: "numeric", month: "long" }); }
+
+  function renderKept() {
+    var x = kept(), wanted = app.wanted;
+    $("kept").hidden = !x;
+    if (!x) return;
+    $("kept-text").textContent = t("kept.text", { name: x.d ? shortDate(x.d) : t("level." + x.l), left: t("left", { n: x.n.split(".").length - 1 }) });
+    $("kept-continue").disabled = !app.puzzles;
+    $("kept-continue").onclick = function () { app.wanted = null; play(x); };
+    $("kept-replace").hidden = !wanted;             // another puzzle is chosen while this one is being played
+    $("kept-replace").onclick = function () { begin(wanted); };
+    if (!wanted) return;
+    $("kept").scrollIntoView({ block: "nearest" });
+    $("kept-continue").focus({ preventScroll: true });
+  }
+  function renderPractice() {
+    $("practice").hidden = !practicing();
+    Array.prototype.forEach.call($("practice-levels").children, function (b) {
+      b.textContent = t("level." + b.dataset.l);
+      b.disabled = !app.puzzles;
+    });
+  }
+
+  /** what: {d: a day} or {l: a level}. A puzzle being played is only left when the learner says so. */
+  function choosePuzzle(what) {
+    var x = kept(), daily = app.save.p[app.place];
+    if (what.d && (what.d === app.today || (daily && !daily.r && daily.d === what.d))) return start();
+    if (x && what.d && x.d === what.d) return play(x);
+    if (x) { app.wanted = what; return renderKept(); }
+    begin(what);
+  }
+  /** A new puzzle: a previous day's, or one of a level. */
+  function begin(what) {
+    app.wanted = null;
+    var p = what.d ? puzzleOn(what.d) : D.anyPuzzle(app.puzzles, what.l);
+    play({ w: app.place, d: what.d || "", l: p.level, g: p.givens, n: p.givens, c: "", h: 0, r: 0, p: 0 });
+  }
+  function play(rec) {
+    problem("");
+    (counts(rec.d) ? attempt() : Promise.resolve()).then(function () {
+      app.save.x = rec;
+      persist();
+      open(rec);
+    }).catch(function (err) { problem(err.message); });
   }
 
   /** The scoreboard, on the Edugame Hub games page only. */
@@ -94,24 +178,37 @@
     E.setBack(name === "game" ? { label: "back", run: goHome } : null);
     window.scrollTo(0, 0);
   }
-  function goHome() { game = null; renderHome(); screen("home"); $("play").focus(); }
+  function goHome() { game = null; app.wanted = null; renderHome(); screen("home"); $("play").focus(); }
   function problem(text) { $("error").textContent = text || ""; $("error").hidden = !text; }
 
   // ---------------------------------------------------------------- a puzzle
+
+  function puzzleOn(key) {
+    return D.puzzleOn(app.puzzles, key, app.place, app.settings.puzzle_mode === "same" ? "" : app.who, app.settings.level);
+  }
+
+  /** A round that gives points begins. On the Edugame Hub games page the server's clock then says which day it is (its attempt may
+   *  have begun earlier: elapsed is the seconds since); elsewhere the device's does. */
+  function attempt() {
+    return E.start({ resume: true }).then(function (res) {
+      var at = res && res.attempt && res.attempt.started_at;
+      app.today = D.dateKey(at ? new Date(new Date(at).getTime() + (res.elapsed || 0) * 1000) : new Date());
+    });
+  }
 
   function start() {
     var rec = app.save.p[app.place];
     problem("");
     if (rec && rec.r && rec.d === app.today) return open(rec);         // look at the solved board again
-    E.start({ resume: true }).then(function (res) {
-      // On the Edugame Hub games page the server's clock says which day it is; elsewhere the device's does
-      var at = res && res.attempt && res.attempt.started_at, date = D.dateKey(at ? new Date(at) : new Date());
-      if (date > app.today) app.today = date;
-      if (!(rec && !rec.r && (rec.d === date || rec.n !== rec.g))) {
+    attempt().then(function () {
+      tidy();
+      rec = app.save.p[app.place];
+      if (!rec || rec.r) {
+        var date = app.today;
         if (D.solvedOn(app.save, app.place, date)) {
           return E.abandon().then(function () { renderHome(); problem(t("already", { date: dateText(date) })); });
         }
-        var p = D.puzzleOn(app.puzzles, date, app.place, app.settings.puzzle_mode === "same" ? "" : app.who, app.settings.level);
+        var p = puzzleOn(date);
         rec = app.save.p[app.place] = { d: date, l: p.level, g: p.givens, n: p.givens, c: "", h: 0, r: 0, p: 0 };
         persist();
       }
@@ -123,16 +220,22 @@
     var board = S.board({ size: 9, box: [3, 3], givens: rec.g });
     game = {
       rec: rec, board: board, now: S.values(board, rec.n), notes: D.unpackNotes(rec.c, board.total), answer: S.solution(board),
-      at: board.givens.indexOf(0), noting: false, past: [], hint: null, over: !!rec.r
+      at: board.givens.indexOf(0), noting: false, past: [], hint: null, over: !!rec.r, counts: counts(rec.d)
     };
     build();
-    showLevel($("game-level"), rec.l);
+    heading();
     $("game").classList.toggle("over", game.over);
     $("result").hidden = !game.over;
     screen("game");
     if (game.over) showResult(rec.p); else say("", t("start"));
     draw();
     focus();
+  }
+
+  function heading() {
+    var rec = game.rec;
+    $("game-name").textContent = !rec.d ? t("practice") : rec.d === app.today ? t("today") : shortDate(rec.d);
+    $("game-level").textContent = t("level." + rec.l);
   }
 
   function build() {
@@ -201,6 +304,8 @@
       btn.setAttribute("aria-label", t("number_left", { v: v, n: left }));
     });
     $("notes").setAttribute("aria-pressed", String(game.noting));
+    // The points left, one less with each hint. The result says them once it's solved.
+    $("worth").textContent = game.over || !game.rec.d ? "" : t("points", { n: game.counts ? D.points(game.rec.d, app.today, game.rec.h) : 0 });
     $("undo").disabled = !game.past.length;
     $("game").classList.toggle("hinting", !!h);
     return bad;
@@ -309,7 +414,9 @@
     var rec = game.rec, key = rec.d;
     game.over = true;
     rec.r = 1;
-    rec.p = D.addSolved(app.save, app.place, key, rec.h);
+    if (game.counts) rec.p = D.addSolved(app.save, app.place, key, rec.h, app.today);
+    else if (key) D.addLater(app.save, app.place, key);
+    if (rec === app.save.x) delete app.save.x;
     rec.c = "";
     persist();
     draw();
@@ -321,8 +428,9 @@
     $("result").hidden = false;
     showResult(rec.p);
     E.say(t("solved") + " " + $("result-points").textContent);
-    $("result-standing").textContent = t("saving");
     $("done").focus({ preventScroll: true });
+    if (!game.counts) return;
+    $("result-standing").textContent = t("saving");
     E.finish({ score: rec.p }).then(function (res) {
       var st = res && res.platform && res.platform.standing;
       $("result-standing").textContent = st ? t("standing", { rank: st.rank, of: st.of }) : "";
@@ -331,7 +439,8 @@
   function showResult(points) {
     if (E.look) { $("result-badge").textContent = ""; $("result-badge").appendChild(E.look.badge(true)); }
     $("result-title").textContent = t("solved");
-    $("result-points").textContent = t("solved.points", { points: t("points", { n: points }), total: t("points", { n: D.stats(app.save, app.place).points }) });
+    $("another").hidden = !!game.rec.d;
+    $("result-points").textContent = !game.rec.p && !game.counts ? t("practice.result") : t("solved.points", { points: t("points", { n: points }), total: t("points", { n: D.stats(app.save, app.place).points }) });
     $("result-standing").textContent = "";
   }
 
@@ -350,6 +459,10 @@
   $("hint").onclick = hint;
   $("play").onclick = start;
   $("done").onclick = goHome;
+  Array.prototype.forEach.call($("practice-levels").children, function (b) { b.onclick = function () { choosePuzzle({ l: +b.dataset.l }); }; });
+  $("another").onclick = function () { begin({ l: game.rec.l }); };
+  $("month-before").onclick = function () { app.before = true; renderMonth(); $("month-after").focus(); };
+  $("month-after").onclick = function () { app.before = false; renderMonth(); $("month-before").focus(); };
   $("leave").onclick = function () { E.exit(); };
 
   function playing() { return !!game && !game.over && !$("game").hidden; }
@@ -381,7 +494,7 @@
   E.on("languagechange", function () {
     if (!$("home").hidden) return renderHome();
     if (!game) return;
-    showLevel($("game-level"), game.rec.l);
+    heading();
     game.hint = null;
     if (game.over) showResult(game.rec.p); else say("", t("left", { n: game.now.filter(function (v) { return !v; }).length }));
     draw();
@@ -393,6 +506,7 @@
     app.save = D.clean(info.save);
     app.settings = info.settings || {};
     app.place = info.challenge && info.challenge.id != null ? "c" + info.challenge.id : "free";
+    app.from = info.challenge && info.challenge.opens_at ? D.dateKey(new Date(info.challenge.opens_at)) : "";
     app.who = ((info.player && info.player.name) || "").trim().toLowerCase();
     renderHome();
     return E.load("puzzles/9.json");
