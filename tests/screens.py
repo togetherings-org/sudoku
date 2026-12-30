@@ -94,6 +94,12 @@ def play(page, how):
             page.click(".cell >> nth=%d" % i)
             for v in {full[i], full[i] % 9 + 1, (full[i] + 3) % 9 + 1}:
                 page.keyboard.press(str(v))
+        page.keyboard.press("c")
+        for i, many in zip(empty[17:26], (2, 3, 4, 5, 1, 2, 9, 6, 3)):
+            page.click(".cell >> nth=%d" % i)
+            for v in range(1, 10):
+                if v <= many - 1 or v == full[i]:
+                    page.keyboard.press(str(v))
         page.click(".cell >> nth=%d" % empty[5])
     if how == "clash":
         i = empty[20]

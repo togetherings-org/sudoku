@@ -1,23 +1,24 @@
 {
   "_language": { "name": "English", "dir": "ltr" },
   "_notes": {
-    "about": "Arc is the game's name in every language. In the second paragraph, it needs a meaning in your language whose words start with A, R, and C.",
+    "about": "Lumenoku is the game's name in every language. In the second paragraph, LUMEN needs a meaning in your language whose words start with L, U, M, E, and N.",
     "box": "'Box' is the usual word for one of the nine 3 by 3 squares.",
     "t.hidden-single": "The names of solving techniques (t.…) are the usual ones that Sudoku players use in your language.",
     "h.hidden-single": "{unit} is one of 'this box', 'this row', and 'this column' (unit.…). {n} is a number from 1 to 9."
   },
-  "title": "Arc Sudoku",
-  "subtitle": "Daily number puzzle",
+  "title": "Lumenoku",
+  "subtitle": "Daily Sudoku puzzle",
   "description": "A new Sudoku puzzle every day, with hints that explain each step.",
   "about": [
     "A new Sudoku puzzle every day, and as many more as you like for practice. Sudoku is a logic puzzle: there's no arithmetic in it.",
-    "An arc is the hot, bright spark that jumps between two points. Arc also stands for All Rows and Columns: each one has every number once."
+    "A lumen is a measure of light, and every puzzle you solve lights up the reef. LUMEN also stands for Look, Understand, Mark Every Number."
   ],
   "credits": ["Daily puzzles: from the Sudoku Exchange Puzzle Bank by Grant McLean (public domain)."],
   "how_to_play": [
     "Fill the board so that every row, every column, and every box has each number from 1 to 9 once.",
     "Choose a cell, then a number. The bold numbers are the puzzle's own and can't be changed.",
-    "Turn on Notes to write small numbers in a cell: the ones it could still be.",
+    "Corner and Center write small notes. Use corner notes for a number that can go in only a few cells of a box, and center notes for all the numbers one cell could be.",
+    "Choose a cell with a number to light up the same number everywhere, in your notes too.",
     "Hint shows where to look and why.",
     "The daily puzzle gives 10 points, and each hint takes 1 away. If you miss a day, choose it in the calendar: you have 2 more days for all the points, then it gives 1 less each day.",
     "Practice has as many new puzzles as you like, at the level you choose. They don't count for points."
@@ -33,19 +34,22 @@
   "score_label": "Points", "score_unit": "points", "solved_label": "Solved", "alone_label": "Without hints",
   "points": { "one": "{n} point", "other": "{n} points" },
   "day.solved": "{date}: solved", "day.later": "{date}: solved later", "day.not": "{date}: not solved",
-  "month.before": "Previous month", "month.after": "Next month", "month.text": "Missed a day? Choose it to play its puzzle.",
+  "month.before": "Previous month", "month.after": "Next month", "lights.text": "Every light on the reef is a daily puzzle you've solved.", "month.text": "Missed a day? Choose it to play its puzzle.",
   "practice": "Practice", "practice.text": "Choose a level for a new puzzle. Practice doesn't count for points.",
   "kept": "Unfinished puzzle", "kept.text": "{name}, {left}", "kept.replace": "Start the new one",
   "practice.result": "This puzzle doesn't count for points.", "another": "Play another",
   "scoreboard": "Scoreboard", "you": "{name} (you)", "exit": "Leave", "back": "Back",
   "board": "Sudoku board",
-  "undo": "Undo", "erase": "Erase", "notes": "Notes", "hint": "Hint",
+  "write_as": "What the keypad writes",
+  "mode.number": "Number", "mode.corner": "Corner", "mode.center": "Center",
+  "mode.number.long": "Numbers", "mode.corner.long": "Corner notes", "mode.center.long": "Center notes",
+  "undo": "Undo", "erase": "Erase", "hint": "Hint",
   "left": { "one": "{n} cell left", "other": "{n} cells left" },
   "start": "Choose a cell, then a number.",
   "clash": "Two {n}s are in the same row, column, or box.",
   "full": "The board is full, but some numbers clash.",
   "number_left": { "one": "{v}, {n} left", "other": "{v}, {n} left" },
-  "cell": "Row {r}, column {c}: {what}", "cell.empty": "empty", "cell.given": "{n}, given", "cell.notes": "notes {list}", "cell.clash": "{n}, clashes",
+  "cell": "Row {r}, column {c}: {what}", "cell.empty": "empty", "cell.given": "{n}, given", "cell.corner": "corner notes {list}", "cell.center": "center notes {list}", "cell.clash": "{n}, clashes",
   "wrong": "This number isn't right.", "wrong.title": "Check this cell", "wrong.do": "Erase it",
   "next": "Next step", "write": "Write {n}", "and": "{a} and {b}", "comma": "{a}, {b}",
   "unit.box": "this box", "unit.row": "this row", "unit.column": "this column",
@@ -63,5 +67,5 @@
   "solved": "Solved!", "solved.points": "You got {points}. That makes {total} in all.", "saving": "Saving…",
   "standing": "You're number {rank} of {of} on the scoreboard.", "not_sent": "The scoreboard didn't get it: {error}", "done": "Done",
   "keys.title": "Playing", "keys.arrows": "Move around the board", "keys.k_numbers": "1–9", "keys.numbers": "Write a number, or a note",
-  "keys.notes": "Turn notes on or off", "keys.erase": "Erase the cell", "keys.undo": "Undo", "keys.hint": "Hint"
+  "keys.corner": "Corner notes on or off", "keys.center": "Center notes on or off", "keys.erase": "Erase the cell", "keys.undo": "Undo", "keys.hint": "Hint"
 }

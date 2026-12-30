@@ -1,4 +1,4 @@
-"""Plays Arc Sudoku in Edugame Kit's test page, in Chromium, the way Kolibri Learn runs it.
+"""Plays Lumenoku in Edugame Kit's test page, in Chromium, the way Kolibri Learn runs it.
 
     python3 tests/browser_test.py [--screenshots OUT] [--chromium PATH]
 
@@ -56,8 +56,16 @@ def main():
         # Notes, a number, erase, and undo, with the keyboard
         for key in "n12":
             page.keyboard.press(key)
-        assert cell(first) == "12", cell(first)
-        page.keyboard.press("n")
+        assert cell(first) == "12" and frame.query_selector(".cell .corner"), cell(first)
+        for key in "c34":
+            page.keyboard.press(key)
+        assert frame.evaluate("() => document.querySelector('.cell .center').textContent") == "34"
+        assert "corner notes 1 2, center notes 3 4" in frame.evaluate("() => document.activeElement.getAttribute('aria-label')")
+        for key in "1u":                      # the same number can be both; undo takes back one note
+            page.keyboard.press(key)
+        assert cell(first) == "1234", cell(first)
+        page.keyboard.press("c")
+        assert frame.get_attribute("#modes [data-m=number]", "aria-pressed") == "true"
         page.keyboard.press(str(answer[first]))
         assert cell(first) == str(answer[first])
         page.keyboard.press("Backspace")
@@ -68,6 +76,17 @@ def main():
         page.keyboard.press("ArrowLeft")
         assert frame.evaluate("() => document.activeElement.dataset.i") == str(first)
         assert "Row %d, column %d: %d" % (first // 9 + 1, first % 9 + 1, answer[first]) == frame.evaluate("() => document.activeElement.getAttribute('aria-label')")
+
+        # Choosing a cell with a number lights up that number's notes
+        given_at = next(i for i, v in enumerate(given) if v)
+        note_at = next(i for i in empty if i != first and i // 9 != given_at // 9 and i % 9 != given_at % 9)
+        frame.click(".cell >> nth=%d" % note_at)
+        for key in ("n", str(given[given_at]), "c", str(given[given_at]), "c"):
+            page.keyboard.press(key)
+        frame.click(".cell >> nth=%d" % given_at)
+        assert frame.locator(".cell .lit").count() == 2 and frame.locator(".cell .lit").first.inner_text() == str(given[given_at])
+        frame.click(".cell >> nth=%d" % note_at)
+        page.keyboard.press("Backspace")
 
         # A given can't be changed
         fixed = next(i for i, v in enumerate(given) if v)
@@ -206,7 +225,7 @@ def main():
         browser.close()
     server.shutdown()
     assert not errors, errors
-    print("Arc Sudoku plays from start to finish on the kit's test page.")
+    print("Lumenoku plays from start to finish on the kit's test page.")
 
 
 if __name__ == "__main__":

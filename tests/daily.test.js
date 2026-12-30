@@ -124,3 +124,16 @@ test("a damaged save starts again", () => {
   assert.deepEqual(D.clean({ v: 1, p: [], s: 3, x: { g: "12" } }), { v: 1, p: {}, s: {}, m: {}, l: {} });
   assert.deepEqual(D.clean("x"), { v: 1, p: {}, s: {}, m: {}, l: {} });
 });
+
+test("the save stays under SCORM's limit with both kinds of notes everywhere: the puzzle being played keeps its own", () => {
+  const save = D.clean(null), full = D.packNotes(new Array(81).fill(511)), text = "123456789".repeat(9);
+  for (let i = 0; i < 5; i++) {
+    save.p["c10000" + i] = { d: "2026-12-2" + i, l: 2, g: text, n: text, c: full, k: full, h: 3, r: 0, p: 0 };
+    D.addSolved(save, "c10000" + i, "2026-12-1" + i, 0, "2026-12-1" + i);
+  }
+  const playing = save.p.c100000;
+  D.fit(save, playing);
+  assert.ok(JSON.stringify(save).length <= 3500, String(JSON.stringify(save).length));
+  assert.equal(playing.k, full);
+  assert.equal(save.p.c100004.c.length + save.p.c100004.k.length > 0 || save.p.c100001.c === "", true);
+});

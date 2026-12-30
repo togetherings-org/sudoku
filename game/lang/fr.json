@@ -1,18 +1,19 @@
 {
   "_language": { "name": "Français", "dir": "ltr" },
   "_draft": "No fluent speaker has checked this yet.",
-  "title": "Arc Sudoku",
-  "subtitle": "Grille de chiffres du jour",
+  "title": "Lumenoku",
+  "subtitle": "Sudoku du jour",
   "description": "Une nouvelle grille de Sudoku chaque jour, avec des indices qui expliquent chaque étape.",
   "about": [
     "Une nouvelle grille de Sudoku chaque jour, et autant d'autres que tu veux pour t'entraîner. Le Sudoku est un jeu de logique : il n'y a aucun calcul.",
-    "Un arc électrique est l'étincelle vive et brûlante qui jaillit entre deux points. Arc veut aussi dire Aucune Répétition de Chiffre : chaque ligne et chaque colonne contient chaque chiffre une seule fois."
+    "Le lumen est une unité de lumière, et chaque grille résolue éclaire le récif. LUMEN veut aussi dire L'Unique Moyen : Éliminer des Nombres."
   ],
   "credits": ["Grilles du jour : Sudoku Exchange Puzzle Bank, de Grant McLean (domaine public)."],
   "how_to_play": [
     "Remplis la grille pour que chaque ligne, chaque colonne et chaque bloc contienne une fois chaque chiffre de 1 à 9.",
     "Choisis une case, puis un chiffre. Les chiffres en gras sont ceux de la grille et ne changent pas.",
-    "Active Notes pour écrire de petits chiffres dans une case : ceux qui y sont encore possibles.",
+    "Coins et Centre servent à écrire de petites notes. Utilise les coins pour un chiffre qui ne peut aller que dans quelques cases d'un bloc, et le centre pour tous les chiffres encore possibles dans une case.",
+    "Choisis une case qui contient un chiffre pour éclairer ce chiffre partout, même dans tes notes.",
     "Indice montre où regarder et pourquoi.",
     "La grille du jour donne 10 points, et chaque indice en retire 1. Si tu manques un jour, choisis-le dans le calendrier : tu as 2 jours de plus pour gagner tous les points, puis la grille en donne 1 de moins chaque jour.",
     "Entraînement propose autant de nouvelles grilles que tu veux, au niveau que tu choisis. Elles ne rapportent pas de points."
@@ -28,19 +29,22 @@
   "score_label": "Points", "score_unit": "points", "solved_label": "Terminées", "alone_label": "Sans indice",
   "points": { "one": "{n} point", "other": "{n} points" },
   "day.solved": "{date} : terminée", "day.later": "{date} : terminée plus tard", "day.not": "{date} : pas terminée",
-  "month.before": "Mois précédent", "month.after": "Mois suivant", "month.text": "Un jour manqué ? Choisis-le pour jouer sa grille.",
+  "month.before": "Mois précédent", "month.after": "Mois suivant", "lights.text": "Chaque lumière sur le récif est une grille du jour que tu as résolue.", "month.text": "Un jour manqué ? Choisis-le pour jouer sa grille.",
   "practice": "Entraînement", "practice.text": "Choisis un niveau pour une nouvelle grille. L'entraînement ne rapporte pas de points.",
   "kept": "Grille à finir", "kept.text": "{name}, {left}", "kept.replace": "Jouer la nouvelle",
   "practice.result": "Cette grille ne rapporte pas de points.", "another": "Une autre grille",
   "scoreboard": "Classement", "you": "{name} (toi)", "exit": "Quitter", "back": "Retour",
   "board": "Grille de Sudoku",
-  "undo": "Annuler", "erase": "Effacer", "notes": "Notes", "hint": "Indice",
+  "write_as": "Ce que le clavier écrit",
+  "mode.number": "Chiffre", "mode.corner": "Coins", "mode.center": "Centre",
+  "mode.number.long": "Chiffres", "mode.corner.long": "Notes dans les coins", "mode.center.long": "Notes au centre",
+  "undo": "Annuler", "erase": "Effacer", "hint": "Indice",
   "left": { "one": "{n} case à remplir", "other": "{n} cases à remplir" },
   "start": "Choisis une case, puis un chiffre.",
   "clash": "Il y a deux {n} dans la même ligne, colonne ou bloc.",
   "full": "La grille est pleine, mais des chiffres se répètent.",
   "number_left": { "one": "{v}, encore {n}", "other": "{v}, encore {n}" },
-  "cell": "Ligne {r}, colonne {c} : {what}", "cell.empty": "vide", "cell.given": "{n}, donné", "cell.notes": "notes {list}", "cell.clash": "{n}, répété",
+  "cell": "Ligne {r}, colonne {c} : {what}", "cell.empty": "vide", "cell.given": "{n}, donné", "cell.corner": "notes dans les coins {list}", "cell.center": "notes au centre {list}", "cell.clash": "{n}, répété",
   "wrong": "Ce chiffre n'est pas le bon.", "wrong.title": "Vérifie cette case", "wrong.do": "L'effacer",
   "next": "Suite", "write": "Écrire {n}", "and": "{a} et {b}", "comma": "{a}, {b}",
   "unit.box": "ce bloc", "unit.row": "cette ligne", "unit.column": "cette colonne",
@@ -58,5 +62,5 @@
   "solved": "Bravo !", "solved.points": "Tu gagnes {points}. Cela fait {total} en tout.", "saving": "Enregistrement…",
   "standing": "Tu es numéro {rank} sur {of} au classement.", "not_sent": "Le classement ne l'a pas reçu : {error}", "done": "Terminé",
   "keys.title": "En jouant", "keys.arrows": "Se déplacer dans la grille", "keys.k_numbers": "1–9", "keys.numbers": "Écrire un chiffre, ou une note",
-  "keys.notes": "Activer ou désactiver les notes", "keys.erase": "Effacer la case", "keys.undo": "Annuler", "keys.hint": "Indice"
+  "keys.corner": "Activer ou désactiver les notes dans les coins", "keys.center": "Activer ou désactiver les notes au centre", "keys.erase": "Effacer la case", "keys.undo": "Annuler", "keys.hint": "Indice"
 }

@@ -68,6 +68,7 @@
     renderMonth();
     renderKept();
     renderPractice();
+    window.SudokuSea.light(st.solved);
     $("leave").hidden = !(app.info && app.info.canExit);
     loadScores();
   }
@@ -219,8 +220,10 @@
   function open(rec) {
     var board = S.board({ size: 9, box: [3, 3], givens: rec.g });
     game = {
-      rec: rec, board: board, now: S.values(board, rec.n), notes: D.unpackNotes(rec.c, board.total), answer: S.solution(board),
-      at: board.givens.indexOf(0), noting: false, past: [], hint: null, over: !!rec.r, counts: counts(rec.d)
+      rec: rec, board: board, now: S.values(board, rec.n), answer: S.solution(board),
+      notes: { corner: D.unpackNotes(rec.c, board.total), center: D.unpackNotes(rec.k, board.total) },
+      mode: "number",            // what the keypad writes: a number, or a corner or center note
+      at: board.givens.indexOf(0), past: [], hint: null, over: !!rec.r, counts: counts(rec.d)
     };
     build();
     heading();
@@ -256,12 +259,27 @@
     for (var v = 1; v <= n; v++) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "eg-button";
       b.dataset.v = v;
       b.appendChild(document.createTextNode(v));
       b.appendChild(document.createElement("small"));
       pad.appendChild(b);
     }
+  }
+
+  /** A cell's small numbers. kind: "corner" and "center", the learner's own notes, or "marks", every number a hint says is left,
+   *  each in its own place. same: the number being looked at, lit up here too. out: the ones the hint rules out. */
+  function noteBox(kind, mask, same, out) {
+    var box = document.createElement("span"), numbers = S.numbers(mask);
+    box.className = kind;
+    box.dataset.n = numbers.length;
+    for (var k = 1; k <= game.board.size; k++) {
+      if (!(mask & S.bit(k)) && kind !== "marks") continue;
+      var m = document.createElement("span");
+      if (mask & S.bit(k)) m.textContent = k;
+      m.className = out & S.bit(k) ? "out" : k === same && mask & S.bit(k) ? "lit" : "";
+      box.appendChild(m);
+    }
+    return box;
   }
 
   function draw() {
@@ -281,20 +299,15 @@
         (i === here && (!h || look[i]) ? " here" : ""));
       el.tabIndex = i === here ? 0 : -1;
       el.textContent = v || "";
-      var mask = v ? 0 : marks && (look[i] || out[i]) ? marks[i] : game.notes[i];
-      if (mask) {
-        var box = document.createElement("span");
-        box.className = "marks";
-        for (var k = 1; k <= b.size; k++) {
-          var m = document.createElement("span");
-          if (mask & S.bit(k)) m.textContent = k;
-          if (out[i] & S.bit(k)) m.className = "out";
-          box.appendChild(m);
-        }
-        el.appendChild(box);
+      var corner = game.notes.corner[i], center = game.notes.center[i];
+      if (!v && marks && (look[i] || out[i])) el.appendChild(noteBox("marks", marks[i], same, out[i]));
+      else if (!v) {
+        if (corner) el.appendChild(noteBox("corner", corner, same));
+        if (center) el.appendChild(noteBox("center", center, same));
       }
       what = v ? (bad[i] ? t("cell.clash", { n: v }) : given ? t("cell.given", { n: v }) : v)
-        : game.notes[i] ? t("cell.notes", { list: S.numbers(game.notes[i]).join(" ") }) : t("cell.empty");
+        : [corner && t("cell.corner", { list: S.numbers(corner).join(" ") }), center && t("cell.center", { list: S.numbers(center).join(" ") })]
+          .filter(Boolean).join(", ") || t("cell.empty");
       el.setAttribute("aria-label", t("cell", { r: Math.floor(i / b.size) + 1, c: i % b.size + 1, what: what }));
     });
     Array.prototype.forEach.call($("pad").children, function (btn) {
@@ -303,7 +316,8 @@
       btn.classList.toggle("full", !left);
       btn.setAttribute("aria-label", t("number_left", { v: v, n: left }));
     });
-    $("notes").setAttribute("aria-pressed", String(game.noting));
+    $("keypad").dataset.mode = game.mode;
+    Array.prototype.forEach.call($("modes").children, function (btn) { btn.setAttribute("aria-pressed", String(btn.dataset.m === game.mode)); });
     // The points left, one less with each hint. The result says them once it's solved.
     $("worth").textContent = game.over || !game.rec.d ? "" : t("points", { n: game.counts ? D.points(game.rec.d, app.today, game.rec.h) : 0 });
     $("undo").disabled = !game.past.length;
@@ -319,13 +333,16 @@
     $("message-title").hidden = !title;
     $("message-text").textContent = text;
     $("message-do").hidden = !button;
+    $("message").classList.toggle("plain", !title);
     if (button) { $("message-do").textContent = button.label; $("message-do").onclick = button.run; }
     if (text) E.say((title ? title + ". " : "") + text);
   }
 
   function keep() {
     game.rec.n = S.text(game.now);
-    game.rec.c = D.packNotes(game.notes);
+    game.rec.c = D.packNotes(game.notes.corner);
+    game.rec.k = D.packNotes(game.notes.center);
+    D.fit(app.save, game.rec);
     persist();
   }
 
@@ -335,7 +352,7 @@
 
   function change(fn) {
     if (!game || game.over || game.board.givens[game.at]) return;
-    var was = { now: game.now.slice(), notes: game.notes.slice(), at: game.at };
+    var was = { now: game.now.slice(), notes: { corner: game.notes.corner.slice(), center: game.notes.center.slice() }, at: game.at };
     if (fn() === false) return;
     game.past.push(was);
     if (game.past.length > 200) game.past.shift();
@@ -356,18 +373,24 @@
   function write(v) {
     var i = game && game.at;
     if (!game || game.over) return;
-    if (game.noting) {
-      return change(function () { if (game.now[i]) return false; game.notes[i] ^= S.bit(v); });
+    if (game.mode !== "number") {
+      return change(function () { if (game.now[i]) return false; game.notes[game.mode][i] ^= S.bit(v); });
     }
     change(function () {
       if (game.now[i] === v) { game.now[i] = 0; return; }
       game.now[i] = v;
-      game.notes[i] = 0;
-      game.board.peers[i].forEach(function (p) { game.notes[p] &= ~S.bit(v); });
+      [game.notes.corner, game.notes.center].forEach(function (notes) {
+        notes[i] = 0;
+        game.board.peers[i].forEach(function (p) { notes[p] &= ~S.bit(v); });
+      });
     });
   }
   function erase() {
-    change(function () { if (!game.now[game.at] && !game.notes[game.at]) return false; game.now[game.at] = 0; game.notes[game.at] = 0; });
+    change(function () {
+      var i = game.at, notes = game.notes;
+      if (!game.now[i] && !notes.corner[i] && !notes.center[i]) return false;
+      game.now[i] = notes.corner[i] = notes.center[i] = 0;
+    });
   }
   function undo() {
     var was = game && !game.over && game.past.pop();
@@ -376,7 +399,9 @@
     after();
     focus();
   }
-  function toggleNotes() { if (game && !game.over) { game.noting = !game.noting; draw(); } }
+  /** What the keypad writes from now on. The keys turn a kind of note on and off again. */
+  function setMode(mode) { if (game && !game.over) { game.mode = mode; draw(); } }
+  function toggle(mode) { if (game) setMode(game.mode === mode ? "number" : mode); }
 
   /** A hint: a wrong number first, and otherwise the next step a person could take, one part at a time. */
   function hint() {
@@ -402,7 +427,7 @@
       game.hint.value = s.place ? n : s.values.length === 1 ? s.values[0] : 0;
       if (s.place) game.at = cell;
       say(t("t." + s.technique), t("h." + s.technique, words), s.place
-        ? { label: t("write", { n: n }), run: function () { game.at = cell; game.noting = false; write(n); focus(); } }
+        ? { label: t("write", { n: n }), run: function () { game.at = cell; game.mode = "number"; write(n); focus(); } }
         : { label: t("next"), run: function () { S.apply(game.board, game.now.slice(), cands, s); k += 1; show(); $("message-do").focus(); } });
       draw();
     })();
@@ -417,7 +442,7 @@
     if (game.counts) rec.p = D.addSolved(app.save, app.place, key, rec.h, app.today);
     else if (key) D.addLater(app.save, app.place, key);
     if (rec === app.save.x) delete app.save.x;
-    rec.c = "";
+    rec.c = rec.k = "";
     persist();
     draw();
     cells.forEach(function (el, i) {
@@ -455,7 +480,7 @@
   $("pad").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) write(+b.dataset.v); });
   $("undo").onclick = undo;
   $("erase").onclick = erase;
-  $("notes").onclick = toggleNotes;
+  $("modes").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
   $("hint").onclick = hint;
   $("play").onclick = start;
   $("done").onclick = goHome;
@@ -483,7 +508,8 @@
   E.addKeys({ id: "board", title: "keys.title", when: playing, keys: [
     { keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"], does: "keys.arrows" },
     { keys: [], label: "keys.k_numbers", does: "keys.numbers" },
-    { keys: ["n"], does: "keys.notes", run: toggleNotes },
+    { keys: ["n"], does: "keys.corner", run: function () { toggle("corner"); } },
+    { keys: ["c"], does: "keys.center", run: function () { toggle("center"); } },
     { keys: ["Backspace", "Delete"], does: "keys.erase", run: erase },
     { keys: ["u"], does: "keys.undo", run: undo },
     { keys: ["h"], does: "keys.hint", run: hint },

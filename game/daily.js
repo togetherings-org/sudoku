@@ -66,7 +66,7 @@
   // ---------------------------------------------------------------- the save
 
   /** Kept small, for SCORM's 4,096 characters:
-   *   {v: 1, p: {place: {d: "2026-12-27", l: level, g: givens, n: numbers so far, c: notes, h: hints, r: 1 when solved, p: points}},
+   *   {v: 1, p: {place: {d: "2026-12-27", l: level, g: givens, n: numbers so far, c: corner notes, k: center notes, h: hints, r: 1 when solved, p: points}},
    *    s: {place: [days' puzzles solved, points, last day solved (dayNumber), solved without a hint]},
    *    m: {place: {"2026-12": days solved, as bits}},
    *    l: {place: the same, for days solved when they were worth less, or nothing},
@@ -132,6 +132,14 @@
       .forEach(function (k) { delete save.p[k]; delete save.s[k]; delete save.m[k]; delete save.l[k]; });
   }
 
+  /** Notes take the most room. If the save gets near SCORM's limit, the notes of puzzles that aren't being played go first. */
+  var ROOM = 3500;
+  function fit(save, playing) {
+    var others = Object.keys(save.p).map(function (k) { return save.p[k]; }).concat(save.x || [])
+      .filter(function (r) { return r !== playing && (r.c || r.k); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+    while (others.length && JSON.stringify(save).length > ROOM) { var r = others.shift(); r.c = r.k = ""; }
+  }
+
   /** The month of a day, for the calendar: {blanks: empty places before the 1st (weeks start on Monday), days: [{key, day, solved, later}]}. */
   function month(save, place, key) {
     var p = key.split("-"), days = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(), out = [];
@@ -148,7 +156,7 @@
   return {
     hash: hash, dateKey: dateKey, dayNumber: dayNumber, weekday: weekday, WEEK: WEEK, levelOn: levelOn, puzzleOn: puzzleOn,
     MOST: MOST, points: points, counts: counts, clean: clean, packNotes: packNotes, unpackNotes: unpackNotes, stats: stats,
-    anyPuzzle: anyPuzzle, solvedOn: solvedOn, solvedLater: solvedLater, addSolved: addSolved, addLater: addLater, prune: prune,
+    anyPuzzle: anyPuzzle, solvedOn: solvedOn, solvedLater: solvedLater, addSolved: addSolved, addLater: addLater, prune: prune, fit: fit,
     month: month, monthBefore: monthBefore
   };
 });
