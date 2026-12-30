@@ -19,6 +19,8 @@
     "Choose a cell, then a number. The bold numbers are the puzzle's own and can't be changed.",
     "Corner and Center write small notes. Use corner notes for a number that can go in only a few cells of a box, and center notes for all the numbers one cell could be.",
     "Choose a cell with a number to light up the same number everywhere, in your notes too.",
+    "Fill notes writes the center notes for you: every number that isn't in the cell's row, column, or box yet.",
+    "With Number first on, choose a number once, then each cell you want to put it in.",
     "Hint shows where to look and why.",
     "The daily puzzle gives 10 points, and each hint takes 1 away. If you miss a day, choose it in the calendar: you have 2 more days for all the points, then it gives 1 less each day.",
     "Practice has as many new puzzles as you like, at the level you choose. They don't count for points."
@@ -43,7 +45,9 @@
   "write_as": "What the keypad writes",
   "mode.number": "Number", "mode.corner": "Corner", "mode.center": "Center",
   "mode.number.long": "Numbers", "mode.corner.long": "Corner notes", "mode.center.long": "Center notes",
-  "undo": "Undo", "erase": "Erase", "hint": "Hint",
+  "undo": "Undo", "erase": "Erase", "hint": "Hint", "fill": "Fill notes", "first": "Number first",
+  "first.start": "Choose a number, then the cells to put it in.", "first.held": "Now choose the cells for {n}.",
+  "filled": "Center notes filled in. Undo takes them away.",
   "left": { "one": "{n} cell left", "other": "{n} cells left" },
   "start": "Choose a cell, then a number.",
   "clash": "Two {n}s are in the same row, column, or box.",
@@ -67,5 +71,6 @@
   "solved": "Solved!", "solved.points": "You got {points}. That makes {total} in all.", "saving": "Saving…",
   "standing": "You're number {rank} of {of} on the scoreboard.", "not_sent": "The scoreboard didn't get it: {error}", "done": "Done",
   "keys.title": "Playing", "keys.arrows": "Move around the board", "keys.k_numbers": "1–9", "keys.numbers": "Write a number, or a note",
-  "keys.corner": "Corner notes on or off", "keys.center": "Center notes on or off", "keys.erase": "Erase the cell", "keys.undo": "Undo", "keys.hint": "Hint"
+  "keys.corner": "Corner notes on or off", "keys.center": "Center notes on or off", "keys.fill": "Fill in the center notes", "keys.first": "Number first on or off", "keys.enter": "With number first: write the number in this cell",
+  "keys.erase": "Erase the cell", "keys.undo": "Undo", "keys.hint": "Hint"
 }

@@ -4,6 +4,7 @@
 
 Needs Edugame Kit and Playwright for Python. It checks that:
   * a puzzle can be played with the keyboard alone: numbers, notes, erase, undo, and the arrows;
+  * choosing the number first, and filling in the notes, work and can be undone;
   * clashing numbers are marked, and a wrong one only when a hint is asked for;
   * hints explain every step to the end, and the points, the save, and the status are right;
   * coming back shows the puzzle as it was, and a solved one as solved;
@@ -87,6 +88,37 @@ def main():
         assert frame.locator(".cell .lit").count() == 2 and frame.locator(".cell .lit").first.inner_text() == str(given[given_at])
         frame.click(".cell >> nth=%d" % note_at)
         page.keyboard.press("Backspace")
+
+        # Fill notes: center notes in every empty cell, and Undo takes them all back
+        page.keyboard.press("a")
+        assert frame.locator(".cell .center").count() == len(empty) - 1
+        assert str(answer[note_at]) in cell(note_at) and str(given[given_at]) not in (cell(note_at) if given_at // 9 == note_at // 9 else "")
+        frame.click("#undo")
+        assert frame.locator(".cell .center").count() == 0
+
+        # Number first: a number, then cells. A cell with a number gives that number instead, and nothing is written over
+        page.keyboard.press("f")
+        a, b = [i for i in empty if i != first][:2]
+        number = answer[a]
+        frame.click("#pad [data-v='%d']" % number)
+        assert frame.get_attribute("#pad [data-v='%d']" % number, "aria-pressed") == "true"
+        frame.click(".cell >> nth=%d" % a)
+        assert cell(a) == str(number)
+        frame.click(".cell >> nth=%d" % a)
+        assert cell(a) == "", "the same number again takes it out"
+        frame.click(".cell >> nth=%d" % given_at)
+        assert cell(given_at) == str(given[given_at]) and frame.get_attribute("#pad [data-v='%d']" % given[given_at], "aria-pressed") == "true"
+        frame.click(".cell >> nth=%d" % first)
+        assert cell(first) == str(answer[first]), "a number there isn't written over"
+        page.keyboard.press("n")
+        page.keyboard.press(str(number))
+        frame.click(".cell >> nth=%d" % b)
+        page.keyboard.press("Enter")
+        page.keyboard.press("Enter")
+        assert frame.locator(".cell .corner").count() == 1 and cell(b) == str(number)
+        for key in "nuuuf":
+            page.keyboard.press(key)
+        assert cell(b) == "" and frame.get_attribute("#first", "aria-pressed") == "false"
 
         # A given can't be changed
         fixed = next(i for i, v in enumerate(given) if v)

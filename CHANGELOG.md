@@ -10,6 +10,9 @@ The first version.
 - **Hints that name the technique and explain it,** one step at a time.
 - **Points** that add up day after day: 10 for solving, and each hint takes 1 away. The points left show while playing.
 - **A calendar** of the days solved this month.
-- **Notes, undo,** and clashing numbers marked at once.
+- **Two kinds of notes,** in the corners and in the center, with a button that fills in the center notes.
+- **Number first:** choose a number once, then tap each cell to put it in.
+- **The same number lights up** everywhere, in the notes too. Undo, and clashing numbers marked at once.
+- **A reef that lights up:** one light for each daily puzzle solved.
 - **For the computer, tablet, and phone,** in light and dark themes, in English and French.
 - **Boards for later:** the rules, solver, and hints also work for 4×4 and 6×6 boards, jigsaw regions, and 15 variants.

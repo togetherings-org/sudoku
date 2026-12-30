@@ -14,6 +14,8 @@
     "Choisis une case, puis un chiffre. Les chiffres en gras sont ceux de la grille et ne changent pas.",
     "Coins et Centre servent à écrire de petites notes. Utilise les coins pour un chiffre qui ne peut aller que dans quelques cases d'un bloc, et le centre pour tous les chiffres encore possibles dans une case.",
     "Choisis une case qui contient un chiffre pour éclairer ce chiffre partout, même dans tes notes.",
+    "Notes auto écrit les notes au centre pour toi : tous les chiffres qui ne sont pas encore dans la ligne, la colonne ou le bloc de la case.",
+    "Avec Chiffre d'abord, choisis un chiffre une seule fois, puis chaque case où tu veux le mettre.",
     "Indice montre où regarder et pourquoi.",
     "La grille du jour donne 10 points, et chaque indice en retire 1. Si tu manques un jour, choisis-le dans le calendrier : tu as 2 jours de plus pour gagner tous les points, puis la grille en donne 1 de moins chaque jour.",
     "Entraînement propose autant de nouvelles grilles que tu veux, au niveau que tu choisis. Elles ne rapportent pas de points."
@@ -38,7 +40,9 @@
   "write_as": "Ce que le clavier écrit",
   "mode.number": "Chiffre", "mode.corner": "Coins", "mode.center": "Centre",
   "mode.number.long": "Chiffres", "mode.corner.long": "Notes dans les coins", "mode.center.long": "Notes au centre",
-  "undo": "Annuler", "erase": "Effacer", "hint": "Indice",
+  "undo": "Annuler", "erase": "Effacer", "hint": "Indice", "fill": "Notes auto", "first": "Chiffre d'abord",
+  "first.start": "Choisis un chiffre, puis les cases où le mettre.", "first.held": "Choisis maintenant les cases pour le {n}.",
+  "filled": "Les notes au centre sont remplies. Annuler les enlève.",
   "left": { "one": "{n} case à remplir", "other": "{n} cases à remplir" },
   "start": "Choisis une case, puis un chiffre.",
   "clash": "Il y a deux {n} dans la même ligne, colonne ou bloc.",
@@ -62,5 +66,6 @@
   "solved": "Bravo !", "solved.points": "Tu gagnes {points}. Cela fait {total} en tout.", "saving": "Enregistrement…",
   "standing": "Tu es numéro {rank} sur {of} au classement.", "not_sent": "Le classement ne l'a pas reçu : {error}", "done": "Terminé",
   "keys.title": "En jouant", "keys.arrows": "Se déplacer dans la grille", "keys.k_numbers": "1–9", "keys.numbers": "Écrire un chiffre, ou une note",
-  "keys.corner": "Activer ou désactiver les notes dans les coins", "keys.center": "Activer ou désactiver les notes au centre", "keys.erase": "Effacer la case", "keys.undo": "Annuler", "keys.hint": "Indice"
+  "keys.corner": "Activer ou désactiver les notes dans les coins", "keys.center": "Activer ou désactiver les notes au centre", "keys.fill": "Remplir les notes au centre", "keys.first": "Activer ou désactiver Chiffre d'abord", "keys.enter": "Avec Chiffre d'abord : écrire le chiffre dans cette case",
+  "keys.erase": "Effacer la case", "keys.undo": "Annuler", "keys.hint": "Indice"
 }

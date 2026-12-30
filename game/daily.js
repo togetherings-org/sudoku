@@ -70,6 +70,7 @@
    *    s: {place: [days' puzzles solved, points, last day solved (dayNumber), solved without a hint]},
    *    m: {place: {"2026-12": days solved, as bits}},
    *    l: {place: the same, for days solved when they were worth less, or nothing},
+   *    f: 1 when the player chooses the number first,
    *    x: the other puzzle being played: a previous day's or a practice one, as in p, with w: its place, and d: "" for one that isn't a day's}
    *  A place is "free", or "c<challenge id>" on the Edugame Hub games page. */
   var PLACES = 5, MONTHS = 2;

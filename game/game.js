@@ -223,6 +223,7 @@
       rec: rec, board: board, now: S.values(board, rec.n), answer: S.solution(board),
       notes: { corner: D.unpackNotes(rec.c, board.total), center: D.unpackNotes(rec.k, board.total) },
       mode: "number",            // what the keypad writes: a number, or a corner or center note
+      held: 0,                   // with number first: the number that goes in the cells tapped next
       at: board.givens.indexOf(0), past: [], hint: null, over: !!rec.r, counts: counts(rec.d)
     };
     build();
@@ -230,7 +231,7 @@
     $("game").classList.toggle("over", game.over);
     $("result").hidden = !game.over;
     screen("game");
-    if (game.over) showResult(rec.p); else say("", t("start"));
+    if (game.over) showResult(rec.p); else say("", t(app.save.f ? "first.start" : "start"));
     draw();
     focus();
   }
@@ -284,7 +285,7 @@
 
   function draw() {
     var b = game.board, now = game.now, bad = S.broken(b, now), here = game.at, h = game.hint;
-    var look = {}, near = b.sees[here], same = now[here], out = {}, marks = null;
+    var look = {}, held = app.save.f && game.held, near = held ? {} : b.sees[here], same = held || now[here], out = {}, marks = null;
     if (h) {                                   // show what the hint is about, not the cell chosen before it
       near = {};
       same = h.value;
@@ -314,10 +315,12 @@
       var v = +btn.dataset.v, left = Math.max(0, b.size - now.filter(function (x) { return x === v; }).length);
       btn.lastChild.textContent = left || "✓";
       btn.classList.toggle("full", !left);
+      if (app.save.f) btn.setAttribute("aria-pressed", String(v === held)); else btn.removeAttribute("aria-pressed");
       btn.setAttribute("aria-label", t("number_left", { v: v, n: left }));
     });
     $("keypad").dataset.mode = game.mode;
     Array.prototype.forEach.call($("modes").children, function (btn) { btn.setAttribute("aria-pressed", String(btn.dataset.m === game.mode)); });
+    $("first").setAttribute("aria-pressed", String(!!app.save.f));
     // The points left, one less with each hint. The result says them once it's solved.
     $("worth").textContent = game.over || !game.rec.d ? "" : t("points", { n: game.counts ? D.points(game.rec.d, app.today, game.rec.h) : 0 });
     $("undo").disabled = !game.past.length;
@@ -350,8 +353,11 @@
 
   function choose(i) { game.at = i; draw(); focus(); }
 
-  function change(fn) {
-    if (!game || game.over || game.board.givens[game.at]) return;
+  /** Changes the cell being played, unless it's one of the puzzle's own numbers. */
+  function change(fn) { if (game && !game.board.givens[game.at]) edit(fn); }
+  /** Any change to the board that Undo takes back. fn returns false when it changed nothing. */
+  function edit(fn) {
+    if (!game || game.over) return;
     var was = { now: game.now.slice(), notes: { corner: game.notes.corner.slice(), center: game.notes.center.slice() }, at: game.at };
     if (fn() === false) return;
     game.past.push(was);
@@ -384,6 +390,46 @@
         game.board.peers[i].forEach(function (p) { notes[p] &= ~S.bit(v); });
       });
     });
+  }
+  /** A number from the keypad or the keyboard: written at once or, with number first, held for the cells tapped next. */
+  function number(v) {
+    if (!game || game.over) return;
+    if (!app.save.f) return write(v);
+    game.held = v;
+    game.hint = null;
+    say("", t("first.held", { n: v }));
+    draw();
+  }
+  /** A cell is tapped. With number first, the number held goes in it (or, there already, comes out); a cell with another number
+   *  gives that number to hold instead, so nothing is written over by accident. */
+  function tap(i) {
+    var v = game.now[i], hinted = !!game.hint;
+    if (hinted) { game.hint = null; say("", t("left", { n: game.now.filter(function (x) { return !x; }).length })); }
+    game.at = i;
+    if (app.save.f && !hinted) {
+      if (v && (game.board.givens[i] || v !== game.held || game.mode !== "number")) number(v);
+      else if (game.held) write(game.held);
+    }
+    if (game && !game.over) choose(i);
+  }
+  function toggleFirst() {
+    if (!game || game.over) return;
+    if (app.save.f) delete app.save.f; else app.save.f = 1;
+    game.held = 0;
+    game.hint = null;
+    persist();
+    say("", t(app.save.f ? "first.start" : "start"));
+    draw();
+  }
+
+  /** Center notes in every empty cell: each number that isn't in its row, column, or box yet. They replace the ones there. */
+  function fillNotes() {
+    edit(function () {
+      var all = S.candidates(game.board, game.now);
+      if (all.join() === game.notes.center.join()) return false;
+      game.notes.center = all;
+    });
+    if (game && !game.over) say("", t("filled"));
   }
   function erase() {
     change(function () {
@@ -474,14 +520,15 @@
   $("board").addEventListener("click", function (e) {
     var el = e.target.closest(".cell");
     if (!el || game.over) return;
-    if (game.hint) { game.hint = null; say("", t("left", { n: game.now.filter(function (v) { return !v; }).length })); }
-    choose(+el.dataset.i);
+    tap(+el.dataset.i);
   });
-  $("pad").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) write(+b.dataset.v); });
+  $("pad").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) number(+b.dataset.v); });
   $("undo").onclick = undo;
   $("erase").onclick = erase;
   $("modes").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
   $("hint").onclick = hint;
+  $("first").onclick = toggleFirst;
+  $("fill").onclick = fillNotes;
   $("play").onclick = start;
   $("done").onclick = goHome;
   Array.prototype.forEach.call($("practice-levels").children, function (b) { b.onclick = function () { choosePuzzle({ l: +b.dataset.l }); }; });
@@ -503,13 +550,17 @@
     if (arrows) { e.preventDefault(); return move(arrows); }
     // Numbers by the key's place too, so they work without Shift on a French keyboard
     var digit = /^[1-9]$/.test(e.key) ? +e.key : /^(Digit|Numpad)[1-9]$/.test(e.code || "") ? +e.code.slice(-1) : 0;
-    if (digit) { e.preventDefault(); write(digit); }
+    if (digit) { e.preventDefault(); return number(digit); }
+    if ((e.key === "Enter" || e.key === " ") && app.save.f && e.target.closest(".cell")) { e.preventDefault(); tap(game.at); }
   });
   E.addKeys({ id: "board", title: "keys.title", when: playing, keys: [
     { keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"], does: "keys.arrows" },
     { keys: [], label: "keys.k_numbers", does: "keys.numbers" },
     { keys: ["n"], does: "keys.corner", run: function () { toggle("corner"); } },
     { keys: ["c"], does: "keys.center", run: function () { toggle("center"); } },
+    { keys: ["a"], does: "keys.fill", run: fillNotes },
+    { keys: ["f"], does: "keys.first", run: toggleFirst },
+    { keys: ["Enter"], does: "keys.enter" },
     { keys: ["Backspace", "Delete"], does: "keys.erase", run: erase },
     { keys: ["u"], does: "keys.undo", run: undo },
     { keys: ["h"], does: "keys.hint", run: hint },
