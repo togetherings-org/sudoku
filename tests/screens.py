@@ -20,7 +20,7 @@ import zipfile
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCREENS = ("home", "start", "notes", "clash", "hint", "why", "solved", "practice", "leave", "practiced")
+SCREENS = ("home", "start", "notes", "filled", "clash", "hint", "why", "solved", "practice", "leave", "practiced")
 SIZES = {"computer": (1280, 720), "phone": (390, 780), "small": (360, 560), "side": (740, 360), "tablet": (768, 1024)}
 
 
@@ -94,7 +94,17 @@ def play(page, how):
             page.click(".cell >> nth=%d" % i)
             for v in {full[i], full[i] % 9 + 1, (full[i] + 3) % 9 + 1}:
                 page.keyboard.press(str(v))
+        page.keyboard.press("c")
+        for i, many in zip(empty[17:26], (2, 3, 4, 5, 1, 2, 9, 6, 3)):
+            page.click(".cell >> nth=%d" % i)
+            for v in range(1, 10):
+                if v <= many - 1 or v == full[i]:
+                    page.keyboard.press(str(v))
         page.click(".cell >> nth=%d" % empty[5])
+    if how == "filled":
+        page.keyboard.press("a")
+        page.keyboard.press("f")
+        page.click("#pad button >> nth=%d" % (full[empty[20]] - 1))
     if how == "clash":
         i = empty[20]
         r = i // 9

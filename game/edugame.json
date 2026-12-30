@@ -5,21 +5,21 @@
   "version": "0.1.0",
   "languages": ["en", "fr"],
   "icon": "icon.svg",
-  "color": "#4a2358",
+  "color": "#0b4458",
   "fonts": { "text": "atkinson", "credits": ["Rubik (The Rubik Project Authors)"] },
   "look": {
     "style": "bold",
-    "title_font": { "file": "fonts/title.woff2", "family": "Sudoku title" },
+    "title_font": { "file": "fonts/title.woff2", "family": "Lumenoku title" },
     "colors": {
       "light": {
-        "page": "#4a2358", "on_page": "#ffffff", "ring": "#fbbf24", "paper": "#f3ebf7", "card": "#ffffff", "ink": "#24112c",
-        "title": "#4a2358", "quiet": "#5f4a69", "edge": "#2b1235", "plain": ["#ffffff", "#e6d9ee"],
-        "head": ["#653779", "#4a2358"], "head_edge": "#d9c4e4", "focus": "#24112c", "hover": "#4a2358", "on_hover": "#ffffff"
+        "page": "#0b4458", "on_page": "#f0fdff", "ring": "#6fd5de", "paper": "#d3e6e8", "card": "#dbe9eb", "ink": "#05222e",
+        "title": "#063a4c", "quiet": "#2b4d59", "edge": "#2c6372", "plain": ["#e8f3f4", "#cbdfe2"], "next": ["#ffdc8a", "#f3b648"], "on_next": "#1f1503",
+        "head": ["#0b3f51", "#083242"], "head_edge": "#5fa9b6", "focus": "#05222e", "hover": "#0b4458", "on_hover": "#ffffff"
       },
       "dark": {
-        "page": "#1c1022", "on_page": "#f6eefa", "ring": "#fbbf24", "paper": "#291833", "card": "#33203f", "ink": "#f6eefa",
-        "title": "#fde08f", "quiet": "#cdb9d8", "edge": "#a585b5", "plain": ["#523365", "#3e264d"],
-        "head": ["#432a52", "#301d3b"], "head_edge": "#a585b5", "focus": "#ffffff", "hover": "#6d4785", "on_hover": "#ffffff"
+        "done": ["#155c47", "#104a39"], "page": "#05202d", "on_page": "#dff4f8", "ring": "#2c6a79", "paper": "#0a2a38", "card": "#08242f", "ink": "#dcf1f5",
+        "title": "#a9e9f1", "quiet": "#9dc3cc", "edge": "#3b8495", "plain": ["#0c3442", "#092936"], "next": ["#3a2c0f", "#241a07"], "on_next": "#ffd98a",
+        "head": ["#08242f", "#061c26"], "head_edge": "#347383", "focus": "#ffd98a", "hover": "#155565", "on_hover": "#ffffff"
       }
     }
   },

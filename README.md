@@ -1,11 +1,11 @@
-# <img src="game/icon.svg" alt="" width="32" height="32"> Arc Sudoku
+# <img src="game/icon.svg" alt="" width="32" height="32"> Lumenoku
 
 A new Sudoku puzzle every day, with hints that explain each step.
 
-**[Play it](https://faya.games/sudoku/)** · [Download Arc Sudoku](https://github.com/togetherings-org/sudoku/releases) · [What's next](https://faya.games/plans/#sudoku)
+**[Play it](https://faya.games/sudoku/)** · [Download Lumenoku](https://github.com/togetherings-org/sudoku/releases) · [What's next](https://faya.games/plans/#sudoku)
 
-An arc is the hot, bright spark that jumps between two points. Arc also stands for **A**ll **R**ows and **C**olumns: each one has
-every number once. (In French: *Aucune Répétition de Chiffre*.)
+A lumen is a measure of light, and every daily puzzle you solve lights up the reef. LUMEN also stands for **L**ook, **U**nderstand,
+**M**ark **E**very **N**umber. (In French: *L'Unique Moyen : Éliminer des Nombres*.)
 
 It's a Scored Game made with [Edugame Kit](https://github.com/togetherings-org/edugame-kit), so the same zip works in Kolibri,
 in Moodle and other SCORM 1.2 learning systems, and on RACHEL. On
@@ -29,7 +29,12 @@ in Moodle and other SCORM 1.2 learning systems, and on RACHEL. On
 
 - **Hints** name the technique and explain it, one step at a time. When a number is wrong, the hint says that first.
 - **Clashes** (the same number twice in a row, column, or box) are marked at once. A number that's wrong but doesn't clash isn't.
-- **Notes** are small numbers in a cell. Writing a number clears it from the notes beside it.
+- **Two kinds of notes:** corner notes, for a number that can go in only a few cells of a box, and center notes, for every number one cell
+  could be. Writing a number clears it from the notes beside it. **Fill notes** writes the center notes: every number that isn't in the cell's
+  row, column, or box yet. It costs no points.
+- **The same number lights up** everywhere, in the notes too, when a cell with it is chosen.
+- **Number first** (a button on the keypad) turns the order around: choose a number once, then tap each cell to put it in. Tapping a cell
+  that has another number takes that number instead, so nothing is written over by accident.
 
 ### Coach settings (Edugame Hub games page)
 
@@ -56,7 +61,7 @@ between lines, greater than, and odd and even. `tools/maker.js` makes puzzles of
 
 ## Accessibility
 
-[ACCESSIBILITY.md](ACCESSIBILITY.md) says what Arc Sudoku does so that everyone can play it (the keyboard, screen readers, color,
+[ACCESSIBILITY.md](ACCESSIBILITY.md) says what Lumenoku does so that everyone can play it (the keyboard, screen readers, color,
 text size, motion, and touch), and what it doesn't do yet.
 
 ## Languages
@@ -74,8 +79,11 @@ game/                 the game (this folder is what goes in the zip)
   sudoku.js           boards, rules, solver, hints, and puzzle making (no page code)
   daily.js            the day's puzzle, points, and the save (no page code)
   game.js             the screens
+  sea.js              the reef's lights, one for each daily puzzle solved
+  sea/                the pictures of the sea and its animals, made by tools/sea.py
   puzzles/9.json      the daily puzzles, made by tools/build_puzzles.js
-tools/                maker.js (puzzles of every kind), build_puzzles.js, pictures.py (the icon and logo)
+tools/                maker.js (puzzles of every kind), build_puzzles.js, pictures.py (the icon and logo),
+                      sea.py (the sea and its animals)
 tests/                unit tests (Node) and browser tests (Playwright)
 ```
 
@@ -86,13 +94,13 @@ edugame check game
 node --test tests/*.test.js        # the rules, solver, hints, and daily puzzle (about 30 seconds)
 python3 tests/browser_test.py      # a whole puzzle, as Kolibri runs it
 python3 tests/screens.py           # every screen at every size, in both themes and languages
-python3 tests/try.py FOLDER        # a copy to try, with sample results and a button for each level
+python3 tests/try.py FOLDER        # a copy to try, with sample results
 ```
 
 ## License
 
 MIT (see [LICENSE](LICENSE)). The puzzles are in the public domain. The title font and the letters in the icon and logo are Rubik,
-under the SIL Open Font License: see [NOTICE](NOTICE).
+under the SIL Open Font License: see [NOTICE](NOTICE). The jellyfish began as a drawing made with Google's Gemini.
 
 ---
 

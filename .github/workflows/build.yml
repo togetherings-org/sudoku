@@ -1,4 +1,4 @@
-# Checks Arc Sudoku, builds its zips and plays it in a real Kolibri, on every pull request and every change to main.
+# Checks Lumenoku, builds its zips and plays it in a real Kolibri, on every pull request and every change to main.
 # The kit's steps are Edugame Kit's (its game.yml workflow), at the kit release named after "@":
 # Dependabot (.github/dependabot.yml) opens a pull request here when a new kit release comes out,
 # and these checks run on it.
